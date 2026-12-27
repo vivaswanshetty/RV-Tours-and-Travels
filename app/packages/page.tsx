@@ -83,12 +83,19 @@ export default function PackagesPage() {
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-4">
+              <Link
+                href="/plan-trip"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#B08D3F] hover:bg-[#E0C068] text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-colors shadow-md"
+              >
+                <span>Plan Your Own Trip ➔</span>
+              </Link>
+
               <TripEnquiryButton
-                variant="primary-gold"
+                variant="secondary-outline"
                 size="md"
                 icon={<WhatsAppIcon className="w-4 h-4" withOriginalColor />}
               >
-                Plan Custom Itinerary
+                Quick WhatsApp Enquiry
               </TripEnquiryButton>
 
               <a
@@ -214,13 +221,12 @@ export default function PackagesPage() {
             Send your dates, destination list, and passenger count. Proprietor R Ramesh will provide an immediate customized schedule and fixed transparent pricing.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-            <TripEnquiryButton
-              variant="primary-gold"
-              size="md"
-              className="px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-lg"
+            <Link
+              href="/plan-trip"
+              className="px-6 py-3 bg-[#B08D3F] hover:bg-[#E0C068] text-[#14120F] font-mono text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-lg"
             >
-              Plan Your Custom Trip ➔
-            </TripEnquiryButton>
+              Open Interactive Trip Planner ➔
+            </Link>
             <TripEnquiryButton
               variant="secondary-outline"
               size="md"

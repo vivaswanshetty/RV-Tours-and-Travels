@@ -81,7 +81,7 @@ export default function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="relative px-3.5 py-1.5 text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1 whitespace-nowrap focus:outline-none"
+                className="relative px-2.5 xl:px-3.5 py-1.5 text-[11px] xl:text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1 whitespace-nowrap focus:outline-none"
               >
                 {isActive && (
                   <motion.div
@@ -108,7 +108,7 @@ export default function Header() {
           {/* Dedicated FAQ Link */}
           <Link
             href="/faq"
-            className="relative px-3.5 py-1.5 text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap focus:outline-none"
+            className="relative px-2.5 xl:px-3.5 py-1.5 text-[11px] xl:text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap focus:outline-none"
           >
             {pathname === "/faq" && (
               <motion.div

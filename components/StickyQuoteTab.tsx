@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   X,
   Compass,
@@ -68,6 +69,12 @@ export function openTripBookingModal(detail?: {
   interest?: string;
   destination?: string;
   vehicle?: string;
+  members?: string;
+  tripDays?: string;
+  fromDate?: string;
+  toDate?: string;
+  pickupTime?: string;
+  notes?: string;
 }) {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("open-trip-modal", { detail }));
@@ -97,11 +104,23 @@ export default function StickyQuoteTab() {
         interest?: string;
         destination?: string;
         vehicle?: string;
+        members?: string;
+        tripDays?: string;
+        fromDate?: string;
+        toDate?: string;
+        pickupTime?: string;
+        notes?: string;
       }>;
       setIsOpen(true);
       if (customEvent.detail?.interest) setInterest(customEvent.detail.interest);
       if (customEvent.detail?.destination) setDestinationCustom(customEvent.detail.destination);
       if (customEvent.detail?.vehicle) setVehicleType(customEvent.detail.vehicle);
+      if (customEvent.detail?.members) setMembers(customEvent.detail.members);
+      if (customEvent.detail?.tripDays) setTripDays(customEvent.detail.tripDays);
+      if (customEvent.detail?.fromDate) setFromDate(customEvent.detail.fromDate);
+      if (customEvent.detail?.toDate) setToDate(customEvent.detail.toDate);
+      if (customEvent.detail?.pickupTime) setPickupTime(customEvent.detail.pickupTime);
+      if (customEvent.detail?.notes) setNotes(customEvent.detail.notes);
     };
     window.addEventListener("open-trip-modal", handleOpenModal);
     return () => window.removeEventListener("open-trip-modal", handleOpenModal);
@@ -562,11 +581,20 @@ export default function StickyQuoteTab() {
 
                 {/* Window Bottom Action Deck */}
                 <div className="border-t border-[#383229] bg-[#181510] px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
-                  <div className="flex items-center gap-2 text-xs font-body font-normal text-[#F6F3EC]/80">
-                    <ShieldCheck className="w-4 h-4 text-[#C9A227] shrink-0" />
-                    <span>
-                      Direct Owner Coordination with R Ramesh · No surge pricing · Zero cancellation fees
-                    </span>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs font-body font-normal text-[#F6F3EC]/80">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#C9A227] shrink-0" />
+                      <span>
+                        Direct Owner Coordination with R Ramesh · Zero surge pricing
+                      </span>
+                    </div>
+                    <Link
+                      href="/plan-trip"
+                      onClick={() => setIsOpen(false)}
+                      className="font-mono text-[11px] font-bold text-[#E0C068] hover:text-white underline underline-offset-4 whitespace-nowrap"
+                    >
+                      Open Multi-Stop Map Planner ➔
+                    </Link>
                   </div>
 
                   <div className="flex items-center gap-3 w-full sm:w-auto">

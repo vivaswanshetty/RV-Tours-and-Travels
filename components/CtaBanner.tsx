@@ -1,6 +1,7 @@
 "use client";
 
-import { Phone, ArrowRight, Compass } from "lucide-react";
+import Link from "next/link";
+import { Phone, ArrowRight, Compass, Sparkles, Route } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 import TicketButton from "./TicketButton";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -9,7 +10,54 @@ import { openTripBookingModal } from "./StickyQuoteTab";
 export default function CtaBanner() {
   return (
     <section className="py-16 sm:py-20 bg-[#F6F3EC] relative border-b border-[#DCD4C4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* Interactive Trip Tools Gateway Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Link
+            href="/fleet#find-your-ride"
+            className="group bg-[#14120F] text-[#F6F3EC] border border-[#383229] hover:border-[#B08D3F] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-4 transition-all duration-300 shadow-lg hover:-translate-y-0.5"
+          >
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#E0C068]">
+                <Sparkles className="w-3.5 h-3.5 text-[#C9A227]" />
+                <span>SMART FLEET MATCHMAKER</span>
+              </div>
+              <h3 className="font-display text-2xl font-bold text-[#F6F3EC] group-hover:text-[#E0C068] transition-colors">
+                Find Your Perfect Ride
+              </h3>
+              <p className="font-body text-sm text-[#F6F3EC]/75 leading-relaxed">
+                Select passengers, luggage count, and suitcase size to see our best vehicle match with clear capacity reasoning and instant booking handoff.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#383229] flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#E0C068]">
+              <span>Launch Ride Finder</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Link>
+
+          <Link
+            href="/plan-trip"
+            className="group bg-[#14120F] text-[#F6F3EC] border border-[#383229] hover:border-[#B08D3F] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-4 transition-all duration-300 shadow-lg hover:-translate-y-0.5"
+          >
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#E0C068]">
+                <Route className="w-3.5 h-3.5 text-[#C9A227]" />
+                <span>INTERACTIVE ROUTE STUDIO</span>
+              </div>
+              <h3 className="font-display text-2xl font-bold text-[#F6F3EC] group-hover:text-[#E0C068] transition-colors">
+                Plan Your Own Trip
+              </h3>
+              <p className="font-body text-sm text-[#F6F3EC]/75 leading-relaxed">
+                Build a custom multi-stop itinerary with an interactive route map, distance &amp; drive time estimates, smart ride match, and direct WhatsApp export.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#383229] flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#E0C068]">
+              <span>Open Trip Planner</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Link>
+        </div>
+
         <div className="relative bg-[#EFEAE0] text-[#14120F] border-2 border-[#B08D3F] rounded-xl p-6 sm:p-12 shadow-md overflow-hidden">
           {/* Background Grid & Vignette */}
           <div className="absolute inset-0 bg-route-dots opacity-5 pointer-events-none" />

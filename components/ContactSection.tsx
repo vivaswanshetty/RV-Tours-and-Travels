@@ -19,6 +19,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { BUSINESS_INFO, FLEET_CATEGORIES } from "@/lib/constants";
+import { loadTripBookingDraft, clearTripBookingDraft } from "@/lib/trip-planner";
 import TicketButton from "./TicketButton";
 import WhatsAppIcon from "./WhatsAppIcon";
 import ModernDatePicker, { ModernTimePicker, parseDateString } from "./ModernDatePicker";
@@ -75,6 +76,7 @@ export default function ContactSection() {
   const [errorMessage, setErrorMessage] = useState("");
   const [history, setHistory] = useState<EnquiryHistoryItem[]>([]);
   const [activeTab, setActiveTab] = useState<"form" | "history">("form");
+  const [prefillSource, setPrefillSource] = useState<"ride-finder" | "trip-planner" | null>(null);
 
   useEffect(() => {
     try {
@@ -84,6 +86,27 @@ export default function ContactSection() {
       }
     } catch (e) {
       console.error("Failed to load enquiry history:", e);
+    }
+
+    const draft = loadTripBookingDraft();
+    if (draft) {
+      setFormData((prev) => ({
+        ...prev,
+        serviceType: draft.serviceType || prev.serviceType,
+        vehicleType: draft.vehicleType || prev.vehicleType,
+        members: draft.members || prev.members,
+        tripDays: draft.tripDays || prev.tripDays,
+        pickupLocation: draft.pickupLocation || prev.pickupLocation,
+        destination: draft.destination || prev.destination,
+        fromDate: draft.fromDate || prev.fromDate,
+        toDate: draft.toDate || prev.toDate,
+        pickupTime: draft.pickupTime || prev.pickupTime,
+        message: draft.message || prev.message,
+      }));
+      setPrefillSource(draft.source);
+      setActiveTab("form");
+      setSubmitted(false);
+      clearTripBookingDraft();
     }
   }, []);
 
@@ -612,6 +635,26 @@ export default function ContactSection() {
                 </div>
               ) : (
                 <form id="contact-enquiry-form" onSubmit={handleSubmit} className="space-y-4 font-body">
+                  {prefillSource && (
+                    <div className="p-3 bg-[#1F4C4C]/10 border border-[#1F4C4C]/40 rounded-lg text-xs font-body text-[#143535] flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 font-medium">
+                        <CheckCircle2 className="w-4 h-4 text-[#1F4C4C] shrink-0" />
+                        <span>
+                          {prefillSource === "trip-planner"
+                            ? "Your custom itinerary, dates, and recommended vehicle have been pre-filled below."
+                            : "Your recommended vehicle, passenger count, and luggage summary have been pre-filled below."}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPrefillSource(null)}
+                        className="text-[11px] font-mono font-bold uppercase text-[#1F4C4C] hover:underline shrink-0 cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
+
                   {errorMessage && (
                     <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs font-body text-red-800 flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />

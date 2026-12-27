@@ -5,6 +5,7 @@ import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import VehicleRecommender from "@/components/VehicleRecommender";
 import FleetSection from "@/components/FleetSection";
 import { BUSINESS_INFO, FLEET_CATEGORIES } from "@/lib/constants";
 import TicketButton from "@/components/TicketButton";
@@ -80,8 +81,15 @@ export default function FleetPage() {
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-4">
+              <a
+                href="#find-your-ride"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#B08D3F] hover:bg-[#E0C068] text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-colors shadow-md"
+              >
+                <span>Find Your Perfect Ride ↓</span>
+              </a>
+
               <TripEnquiryButton
-                variant="primary-gold"
+                variant="secondary-outline"
                 size="md"
                 icon={<WhatsAppIcon className="w-4 h-4" withOriginalColor />}
               >
@@ -98,6 +106,9 @@ export default function FleetPage() {
           </div>
         </div>
       </section>
+
+      {/* Intelligent Vehicle Recommender ("Find Your Perfect Ride") */}
+      <VehicleRecommender mode="standalone" />
 
       {/* Interactive Fleet Showcase */}
       <FleetSection />
