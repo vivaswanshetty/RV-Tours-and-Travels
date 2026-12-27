@@ -25,7 +25,7 @@ const LeafletTripMap = dynamic(() => import("./LeafletTripMap"), {
           Loading Interactive India Route Map...
         </span>
       </div>
-      <div className="w-full h-[380px] sm:h-[460px] lg:h-[520px] bg-[#1C1914] animate-pulse flex items-center justify-center font-mono text-xs text-[#F6F3EC]/50">
+      <div className="w-full h-[380px] sm:h-[440px] lg:h-[520px] bg-[#1C1914] animate-pulse flex items-center justify-center font-mono text-xs text-[#F6F3EC]/50">
         Initializing interactive road &amp; satellite map...
       </div>
     </div>

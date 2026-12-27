@@ -42,30 +42,132 @@ interface LeafletTripMapProps {
   onLiveMetricsChange?: (metrics: LiveRouteMetrics | null) => void;
 }
 
-type TileLayerId = "street" | "osm" | "satellite";
+type TileLayerId = "street" | "topo" | "satellite";
 type RegionPresetId = "fit" | "coastal" | "karnataka" | "india";
 
 const TILE_LAYERS: Record<
   TileLayerId,
-  { label: string; url: string; attribution: string; labelsUrl?: string }
+  {
+    label: string;
+    shortLabel: string;
+    url: string;
+    attribution: string;
+    overlayUrls?: string[];
+  }
 > = {
   street: {
     label: "Street Map",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
+    shortLabel: "Street",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "&copy; Esri, HERE, Garmin, OpenStreetMap contributors",
   },
-  osm: {
-    label: "Roads & Places",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  topo: {
+    label: "Terrain & Roads",
+    shortLabel: "Terrain",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "&copy; Esri, USGS, NOAA",
   },
   satellite: {
     label: "Satellite",
+    shortLabel: "Satellite",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    labelsUrl: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; Esri, Maxar &amp; OSM",
+    overlayUrls: [
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+    ],
+    attribution: "&copy; Esri, Maxar, Earthstar Geographics",
   },
 };
+
+const FALLBACK_TILE_URL = "https://a.tile.opentopomap.org/{z}/{x}/{y}.png";
+
+const MAJOR_INDIA_HUB_IDS = new Set([
+  "mumbai",
+  "pune",
+  "new-delhi",
+  "jaipur",
+  "varanasi",
+  "ahmedabad",
+  "kolkata",
+  "hyderabad",
+  "chennai",
+  "tirupati",
+  "kochi",
+  "kanyakumari",
+  "ooty",
+  "shirdi",
+  "bengaluru",
+  "goa",
+]);
+
+interface ScreenBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function boxesOverlap(a: ScreenBox, b: ScreenBox): boolean {
+  return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+}
+
+async function reverseGeocodeIndia(
+  lat: number,
+  lng: number
+): Promise<{ label: string; region: string } | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3200);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=12`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const addr = data?.address || {};
+      const primary =
+        addr.city || addr.town || addr.village || addr.suburb || addr.county || data?.name;
+      const state = addr.state || "India";
+      if (primary) {
+        return {
+          label: String(primary),
+          region: addr.state_district ? `${addr.state_district}, ${state}` : state,
+        };
+      }
+    }
+  } catch {
+    // Fallback to Photon geocoder below
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3200);
+    const res = await fetch(
+      `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const props = data?.features?.[0]?.properties;
+      const primary = props?.city || props?.name || props?.county;
+      if (primary) {
+        const region = [props?.county !== primary ? props?.county : "", props?.state]
+          .filter(Boolean)
+          .join(", ");
+        return {
+          label: String(primary),
+          region: region || "India",
+        };
+      }
+    }
+  } catch {
+    // Fallback to coordinates gracefully
+  }
+
+  return null;
+}
 
 function escapeHtml(str: string): string {
   return str
@@ -87,10 +189,11 @@ export default function LeafletTripMap({
   const mapDivRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const labelsLayerRef = useRef<L.TileLayer | null>(null);
+  const overlayLayersRef = useRef<L.TileLayer[]>([]);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const clickSeqRef = useRef(1);
+  const tileFallbackAppliedRef = useRef(false);
 
   const [tileMode, setTileMode] = useState<TileLayerId>("street");
   const [regionMode, setRegionMode] = useState<RegionPresetId>("fit");
@@ -164,31 +267,11 @@ export default function LeafletTripMap({
       let region = "Selected on Map";
 
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3500);
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=12`,
-          { signal: controller.signal }
-        );
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          const addr = data?.address || {};
-          const primary =
-            addr.city ||
-            addr.town ||
-            addr.village ||
-            addr.suburb ||
-            addr.county ||
-            data?.name;
-          const state = addr.state || "India";
-          if (primary) {
-            label = primary;
-            region = addr.state_district ? `${addr.state_district}, ${state}` : state;
-          }
+        const resolved = await reverseGeocodeIndia(lat, lng);
+        if (resolved) {
+          label = resolved.label;
+          region = resolved.region;
         }
-      } catch {
-        // Fallback to coordinate label gracefully
       } finally {
         setIsResolvingClick(false);
       }
@@ -211,17 +294,27 @@ export default function LeafletTripMap({
     routeLayerRef.current = routeGroup;
     markersLayerRef.current = markersGroup;
 
+    // Keep Leaflet viewport Crisp when split grid columns resize on breakpoint changes
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        map.invalidateSize({ animate: false });
+      });
+      resizeObserver.observe(mapDivRef.current);
+    }
+
     return () => {
+      resizeObserver?.disconnect();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
-      labelsLayerRef.current = null;
+      overlayLayersRef.current = [];
       markersLayerRef.current = null;
       routeLayerRef.current = null;
     };
   }, []);
 
-  // 2. Switch map tile layers (Street / OSM / Satellite)
+  // 2. Switch map tile layers (keyless Esri Street / Topo / Satellite + Reference Overlays)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -230,25 +323,44 @@ export default function LeafletTripMap({
       map.removeLayer(tileLayerRef.current);
       tileLayerRef.current = null;
     }
-    if (labelsLayerRef.current) {
-      map.removeLayer(labelsLayerRef.current);
-      labelsLayerRef.current = null;
+    for (const overlay of overlayLayersRef.current) {
+      map.removeLayer(overlay);
     }
+    overlayLayersRef.current = [];
+    tileFallbackAppliedRef.current = false;
 
     const cfg = TILE_LAYERS[tileMode];
+    let errorCount = 0;
+
     const baseLayer = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: 18,
-    }).addTo(map);
+    });
+
+    baseLayer.on("tileerror", () => {
+      errorCount += 1;
+      if (
+        errorCount >= 4 &&
+        !tileFallbackAppliedRef.current &&
+        tileMode !== "satellite"
+      ) {
+        tileFallbackAppliedRef.current = true;
+        baseLayer.setUrl(FALLBACK_TILE_URL);
+      }
+    });
+
+    baseLayer.addTo(map);
     baseLayer.bringToBack();
     tileLayerRef.current = baseLayer;
 
-    if (cfg.labelsUrl) {
-      const labels = L.tileLayer(cfg.labelsUrl, {
-        maxZoom: 18,
-        pane: "overlayPane",
-      }).addTo(map);
-      labelsLayerRef.current = labels;
+    if (cfg.overlayUrls?.length) {
+      for (const overlayUrl of cfg.overlayUrls) {
+        const overlay = L.tileLayer(overlayUrl, {
+          maxZoom: 18,
+          pane: "overlayPane",
+        }).addTo(map);
+        overlayLayersRef.current.push(overlay);
+      }
     }
   }, [tileMode]);
 
@@ -256,6 +368,7 @@ export default function LeafletTripMap({
   const applyRegionViewport = (mode: RegionPresetId) => {
     const map = mapRef.current;
     if (!map) return;
+    map.invalidateSize({ animate: false });
 
     if (mode === "india") {
       map.flyToBounds(
@@ -305,12 +418,20 @@ export default function LeafletTripMap({
     }
   };
 
+  const mappedCoordsKey = useMemo(
+    () =>
+      mappedStops
+        .map((m) => `${m.stop.lat!.toFixed(4)},${m.stop.lng!.toFixed(4)}`)
+        .join("|"),
+    [mappedStops]
+  );
+
   useEffect(() => {
     if (regionMode === "fit") {
       applyRegionViewport("fit");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mappedStops.length, regionMode]);
+  }, [mappedCoordsKey, regionMode]);
 
   const handleSelectRegion = (mode: RegionPresetId) => {
     setRegionMode(mode);
@@ -433,9 +554,63 @@ export default function LeafletTripMap({
       }
     }
 
+    const map = mapRef.current;
     const selectedIds = new Set(stops.map((s) => s.destinationId).filter(Boolean));
+    const occupiedLabelBoxes: ScreenBox[] = [];
 
-    // Render unselected catalog & India landmarks as clickable pins
+    // Helper to check & reserve screen-space label bounding boxes so labels never pile up
+    const tryReserveLabelBox = (
+      lat: number,
+      lng: number,
+      text: string,
+      isActiveStop = false
+    ): boolean => {
+      if (!map) return false;
+      const pt = map.project([lat, lng], mapZoom);
+      const width = Math.min(180, text.length * 6.8 + (isActiveStop ? 48 : 26));
+      const height = isActiveStop ? 28 : 22;
+      const box: ScreenBox = {
+        x1: pt.x - (isActiveStop ? 14 : 6),
+        y1: pt.y - height / 2 - 3,
+        x2: pt.x + width + 6,
+        y2: pt.y + height / 2 + 3,
+      };
+      const collides = occupiedLabelBoxes.some((other) => boxesOverlap(box, other));
+      if (!isActiveStop && collides) {
+        return false;
+      }
+      occupiedLabelBoxes.push(box);
+      return true;
+    };
+
+    // Pass 1: Render active numbered route stops first and reserve their screen boxes
+    for (const { stop, orderNumber } of mappedStops) {
+      const isStart = orderNumber === 1;
+      const badgeBg = isStart ? "#1F4C4C" : "#14120F";
+      const displayText = `${isStart ? "START · " : ""}${stop.shortName}`;
+      tryReserveLabelBox(stop.lat!, stop.lng!, displayText, true);
+
+      const icon = L.divIcon({
+        className: "rv-active-pin",
+        html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-13px,-13px);cursor:pointer;">
+          <span style="width:26px;height:26px;border-radius:9999px;background:${badgeBg};color:#E0C068;border:2.5px solid #E0C068;box-shadow:0 4px 12px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:11px;font-weight:800;flex-shrink:0;">${orderNumber}</span>
+          <span style="background:#14120F;color:#F6F3EC;border:1.5px solid #B08D3F;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);">${escapeHtml(
+            displayText
+          )}</span>
+        </div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+      });
+
+      const marker = L.marker([stop.lat!, stop.lng!], { icon, zIndexOffset: 500 });
+      marker.on("click", (e) => {
+        L.DomEvent.stopPropagation(e);
+        setInspectedStopUid(stop.uid);
+      });
+      marker.addTo(markersGroup);
+    }
+
+    // Pass 2: Render unselected catalog & India landmarks with collision-free labels
     const candidatePlaces: {
       id: string;
       shortName: string;
@@ -458,27 +633,9 @@ export default function LeafletTripMap({
       }
     }
 
-    // Show India-wide hubs when zoomed out or across Karnataka/India
     const indiaPinsToShow =
       mapZoom <= 6
-        ? SEARCHABLE_INDIA_PLACES.filter((p) =>
-            [
-              "mumbai",
-              "pune",
-              "new-delhi",
-              "jaipur",
-              "varanasi",
-              "ahmedabad",
-              "kolkata",
-              "hyderabad",
-              "chennai",
-              "tirupati",
-              "kochi",
-              "kanyakumari",
-              "ooty",
-              "shirdi",
-            ].includes(p.id)
-          )
+        ? SEARCHABLE_INDIA_PLACES.filter((p) => MAJOR_INDIA_HUB_IDS.has(p.id))
         : SEARCHABLE_INDIA_PLACES;
 
     for (const p of indiaPinsToShow) {
@@ -495,14 +652,19 @@ export default function LeafletTripMap({
     }
 
     for (const place of candidatePlaces) {
+      const wantsLabel =
+        mapZoom >= 8 || (mapZoom <= 7 && MAJOR_INDIA_HUB_IDS.has(place.id));
+      const showLabel =
+        wantsLabel && tryReserveLabelBox(place.lat, place.lng, place.shortName, false);
+
       const icon = L.divIcon({
         className: "rv-unselected-pin",
         html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-6px,-6px);cursor:pointer;">
           <span style="width:12px;height:12px;border-radius:9999px;background:#14120F;border:2px solid ${
             place.kind === "dest" ? "#C9A227" : "#2E6B6B"
-          };box-shadow:0 2px 6px rgba(0,0,0,0.45);display:block;"></span>
+          };box-shadow:0 2px 6px rgba(0,0,0,0.45);display:block;flex-shrink:0;"></span>
           ${
-            mapZoom >= 7 || place.kind === "india"
+            showLabel
               ? `<span style="background:rgba(20,18,15,0.88);color:#F6F3EC;border:1px solid rgba(176,141,63,0.45);padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${escapeHtml(
                   place.shortName
                 )}</span>`
@@ -514,10 +676,15 @@ export default function LeafletTripMap({
       });
 
       const marker = L.marker([place.lat, place.lng], { icon });
-      marker.bindTooltip(`Click to add <strong>${escapeHtml(place.shortName)}</strong> (${escapeHtml(place.regionLabel)})`, {
-        direction: "top",
-        offset: [0, -8],
-      });
+      marker.bindTooltip(
+        `Click to add <strong>${escapeHtml(place.shortName)}</strong> (${escapeHtml(
+          place.regionLabel
+        )})`,
+        {
+          direction: "top",
+          offset: [0, -8],
+        }
+      );
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
         if (place.kind === "dest") {
@@ -534,30 +701,6 @@ export default function LeafletTripMap({
       });
       marker.addTo(markersGroup);
     }
-
-    // Render active numbered route stops on top
-    for (const { stop, orderNumber } of mappedStops) {
-      const isStart = orderNumber === 1;
-      const badgeBg = isStart ? "#1F4C4C" : "#14120F";
-      const icon = L.divIcon({
-        className: "rv-active-pin",
-        html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-13px,-13px);cursor:pointer;">
-          <span style="width:26px;height:26px;border-radius:9999px;background:${badgeBg};color:#E0C068;border:2.5px solid #E0C068;box-shadow:0 4px 12px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:11px;font-weight:800;">${orderNumber}</span>
-          <span style="background:#14120F;color:#F6F3EC;border:1.5px solid #B08D3F;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);">${
-            isStart ? "START · " : ""
-          }${escapeHtml(stop.shortName)}</span>
-        </div>`,
-        iconSize: [26, 26],
-        iconAnchor: [13, 13],
-      });
-
-      const marker = L.marker([stop.lat!, stop.lng!], { icon, zIndexOffset: 500 });
-      marker.on("click", (e) => {
-        L.DomEvent.stopPropagation(e);
-        setInspectedStopUid(stop.uid);
-      });
-      marker.addTo(markersGroup);
-    }
   }, [mappedStops, stops, isRoundTrip, roadGeoCoords, mapZoom]);
 
   const inspectedStop =
@@ -570,10 +713,10 @@ export default function LeafletTripMap({
   return (
     <div className="relative isolate z-10 liquid-glass-dark text-[#F6F3EC] border-2 border-[#B08D3F]/75 rounded-2xl overflow-hidden">
       {/* Top Interactive Map Controls Bar */}
-      <div className="px-4 sm:px-6 py-3.5 bg-[#14120F]/55 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="px-4 py-3 bg-[#14120F]/55 backdrop-blur-md border-b border-white/10 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#C9A227]" />
+            <Globe className="w-4 h-4 text-[#C9A227] shrink-0" />
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#E0C068]">
               Interactive India Route Map
             </span>
@@ -591,26 +734,26 @@ export default function LeafletTripMap({
             title="When enabled, clicking anywhere on the map adds that location as a stop"
           >
             <MousePointerClick className="w-3 h-3 text-[#E0C068]" />
-            <span>Tap Map to Add Stops: {clickToAddEnabled ? "ON" : "OFF"}</span>
+            <span>Tap Map: {clickToAddEnabled ? "ON" : "OFF"}</span>
           </button>
         </div>
 
         {/* Region Presets + Layer Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 bg-[#14120F] border border-[#383229] rounded-lg p-0.5 font-mono text-[10px]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1 bg-[#14120F]/80 border border-[#383229] rounded-lg p-0.5 font-mono text-[10px]">
             {(
               [
                 { id: "fit", label: "Fit Route" },
                 { id: "coastal", label: "Coastal" },
                 { id: "karnataka", label: "Karnataka" },
-                { id: "india", label: "Full India" },
+                { id: "india", label: "India" },
               ] as const
             ).map((mode) => (
               <button
                 key={mode.id}
                 type="button"
                 onClick={() => handleSelectRegion(mode.id)}
-                className={`px-2.5 py-1 rounded uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded uppercase tracking-wider transition-colors cursor-pointer ${
                   regionMode === mode.id
                     ? "bg-[#B08D3F] text-[#14120F] font-bold"
                     : "text-[#F6F3EC]/75 hover:text-white"
@@ -621,7 +764,7 @@ export default function LeafletTripMap({
             ))}
           </div>
 
-          <div className="flex items-center gap-1 bg-[#14120F] border border-[#383229] rounded-lg p-0.5 font-mono text-[10px]">
+          <div className="flex items-center gap-1 bg-[#14120F]/80 border border-[#383229] rounded-lg p-0.5 font-mono text-[10px]">
             <Layers className="w-3 h-3 text-[#B08D3F] ml-1.5 mr-0.5 hidden sm:block" />
             {(Object.keys(TILE_LAYERS) as TileLayerId[]).map((layerId) => (
               <button
@@ -634,16 +777,28 @@ export default function LeafletTripMap({
                     : "text-[#F6F3EC]/70 hover:text-white"
                 }`}
               >
-                {TILE_LAYERS[layerId].label}
+                {TILE_LAYERS[layerId].shortLabel}
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Full-Width Leaflet Map Canvas */}
-      <div className="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] bg-[#1C1914]">
-        <div ref={mapDivRef} className="w-full h-full z-0" />
+      {/* Interactive Leaflet Map Canvas */}
+      <div className="relative w-full h-[380px] sm:h-[440px] lg:h-[520px] bg-[#1C1914]">
+        <div
+          ref={mapDivRef}
+          className={`w-full h-full z-0 ${
+            clickToAddEnabled ? "cursor-crosshair" : "cursor-grab"
+          }`}
+        />
+
+        {/* Quick Instruction Pill when route has 1 stop */}
+        {!isResolvingClick && !isFetchingRoute && stops.length <= 1 && (
+          <div className="pointer-events-none absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full liquid-glass-pill border-[#B08D3F]/65 text-[10px] font-mono text-[#E0C068]">
+            Tap any pin or map spot — or search places on the left
+          </div>
+        )}
 
         {/* Status Indicator Pill (Resolving Click / Routing) */}
         {(isResolvingClick || isFetchingRoute) && (

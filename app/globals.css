@@ -237,3 +237,52 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Leaflet Map Branding & Control Theme */
+.leaflet-container {
+  background: #1C1914 !important;
+  font-family: var(--font-body), sans-serif !important;
+}
+
+.leaflet-tooltip {
+  background: rgba(20, 18, 15, 0.94) !important;
+  color: #F6F3EC !important;
+  border: 1px solid rgba(176, 141, 63, 0.65) !important;
+  border-radius: 8px !important;
+  padding: 5px 9px !important;
+  font-size: 11px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: rgba(176, 141, 63, 0.65) !important;
+}
+
+.leaflet-bar a {
+  background-color: rgba(20, 18, 15, 0.92) !important;
+  color: #E0C068 !important;
+  border-bottom-color: rgba(176, 141, 63, 0.3) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #B08D3F !important;
+  color: #14120F !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(176, 141, 63, 0.55) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(20, 18, 15, 0.72) !important;
+  color: rgba(246, 243, 236, 0.68) !important;
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #E0C068 !important;
+}
