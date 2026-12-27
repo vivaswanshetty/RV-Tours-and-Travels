@@ -474,16 +474,9 @@ export default function TripPlannerStudio() {
     []
   );
 
-  // Stop #1 is the flexible Pickup / Starting Point (defaults to Udupi, changeable anytime)
-  const [stops, setStops] = useState<ItineraryStop[]>(() => {
-    const initialIds = ["udupi", "kollur", "murudeshwar"];
-    return initialIds
-      .map((id, i) => {
-        const dest = TRIP_DESTINATIONS.find((d) => d.id === id);
-        return dest ? destinationToStop(dest, `init-${i}`) : null;
-      })
-      .filter((s): s is ItineraryStop => s !== null);
-  });
+  // Start completely raw with zero pre-filled route stops so every customer plans their own trip
+  const [stops, setStops] = useState<ItineraryStop[]>([]);
+  const [resetCount, setResetCount] = useState(0);
 
   const [isRoundTrip, setIsRoundTrip] = useState(true);
   const [activeCategory, setActiveCategory] = useState<"all" | DestinationCategory>("all");
@@ -493,7 +486,7 @@ export default function TripPlannerStudio() {
   const [toDate, setToDate] = useState("");
   const [pickupTime, setPickupTime] = useState("");
   const [travelStyle, setTravelStyle] = useState<string>(TRAVEL_STYLES[0]);
-  const [selectedPrefs, setSelectedPrefs] = useState<string[]>(["Full AC Throughout"]);
+  const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
 
   // Smart Ride state (integrated with VehicleRecommender)
@@ -659,8 +652,28 @@ export default function TripPlannerStudio() {
   };
 
   const handleRemoveStop = (uid: string) => {
-    if (stops.length <= 1) return;
     setStops((prev) => prev.filter((s) => s.uid !== uid));
+  };
+
+  const handleResetEverything = () => {
+    setStops([]);
+    setIsRoundTrip(true);
+    setActiveCategory("all");
+    setLiveMetrics(null);
+    setFromDate("");
+    setToDate("");
+    setPickupTime("");
+    setTravelStyle(TRAVEL_STYLES[0]);
+    setSelectedPrefs([]);
+    setNotes("");
+    setPassengers(4);
+    setLuggageCount(2);
+    setLuggageSize("medium");
+    setChosenVehicleId(null);
+    setPassengerName("");
+    setPassengerPhone("");
+    setSentConfirmation(null);
+    setResetCount((c) => c + 1);
   };
 
   const togglePreference = (pref: string) => {
@@ -691,7 +704,9 @@ export default function TripPlannerStudio() {
   const buildItineraryNotesBlock = () => {
     const routeStr = stops.map((s, i) => `${i + 1}. ${s.shortName}`).join(" -> ");
     const fullRoute =
-      isRoundTrip && stops.length > 1
+      stops.length === 0
+        ? "Not selected yet"
+        : isRoundTrip && stops.length > 1
         ? `${routeStr} -> Return to ${stops[0].shortName}`
         : routeStr;
     const distPart =
@@ -700,7 +715,7 @@ export default function TripPlannerStudio() {
         : "Distance to be confirmed";
     const prefPart = selectedPrefs.length > 0 ? selectedPrefs.join(", ") : "Standard";
     const parts = [
-      `Pickup Point: ${stops[0]?.shortName || "Flexible"}`,
+      `Pickup Point: ${stops[0]?.shortName || "To be decided"}`,
       `Custom Itinerary (${isRoundTrip ? "Round Trip" : "One-Way"}): ${fullRoute}`,
       `Distance/Time: ${distPart}`,
       `Luggage: ${rideResult.luggageSummaryLabel}`,
@@ -876,16 +891,28 @@ export default function TripPlannerStudio() {
                 </p>
               </div>
 
-              <div className="px-4 py-2 rounded-full liquid-glass-pill text-[#F6F3EC] border-[#B08D3F]/80 shrink-0 flex items-center gap-2.5 self-start md:self-center">
-                <Flag className="w-4 h-4 text-[#C9A227] shrink-0" />
-                <div>
-                  <div className="font-mono text-[10px] text-[#B08D3F] uppercase">
-                    CURRENT PICKUP
-                  </div>
-                  <div className="font-display text-sm font-bold text-[#E0C068] truncate max-w-[190px]">
-                    {pickupStop?.shortName || "Select Pickup"}
+              <div className="flex flex-wrap items-center gap-2.5 self-start md:self-center shrink-0">
+                <div className="px-4 py-2 rounded-full liquid-glass-dark text-[#F6F3EC] border-[#B08D3F]/80 flex items-center gap-2.5">
+                  <Flag className="w-4 h-4 text-[#C9A227] shrink-0" />
+                  <div>
+                    <div className="font-mono text-[10px] text-[#B08D3F] uppercase">
+                      CURRENT PICKUP
+                    </div>
+                    <div className="font-display text-sm font-bold text-[#E0C068] truncate max-w-[170px]">
+                      {pickupStop?.shortName || "Not selected yet"}
+                    </div>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleResetEverything}
+                  className="px-3.5 py-2.5 rounded-full bg-[#EFEAE0] hover:bg-[#14120F] text-[#14120F] hover:text-[#E0C068] border border-[#DCD4C4] hover:border-[#B08D3F] font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                  title="Reset pickup, route stops, dates, vehicle & all fields"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Everything</span>
+                </button>
               </div>
             </div>
 
@@ -932,18 +959,15 @@ export default function TripPlannerStudio() {
             <div className="pt-4 border-t border-[#DCD4C4] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4C4C]">
-                  Quick-Start Route Ideas (Starts from {pickupStop?.shortName || "your pickup"}):
+                  Quick-Start Route Ideas{pickupStop ? ` (Starts from ${pickupStop.shortName})` : ""}:
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (pickupStop) setStops([pickupStop]);
-                    setSentConfirmation(null);
-                  }}
+                  onClick={handleResetEverything}
                   className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#B08D3F] hover:text-[#14120F] uppercase cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Clear Extra Stops</span>
+                  <span>Reset All Stops &amp; Fields</span>
                 </button>
               </div>
 
@@ -1012,7 +1036,7 @@ export default function TripPlannerStudio() {
                 />
 
                 {/* Category Filter Tabs */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {CATEGORY_TABS.map((cat) => {
                     const active = activeCategory === cat.id;
                     return (
@@ -1151,137 +1175,159 @@ export default function TripPlannerStudio() {
                   </div>
                 </div>
 
-                <p className="font-body text-xs text-[#14120F]/70">
-                  Stop #1 is your pickup location. Drag or tap arrows to rearrange stops — the live map on the right updates automatically.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-body text-xs text-[#14120F]/70">
+                    Stop #1 is your pickup location. Drag or tap arrows to rearrange stops cleanly.
+                  </p>
+                  {stops.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleResetEverything}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#B08D3F] hover:text-[#14120F] uppercase cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset All</span>
+                    </button>
+                  )}
+                </div>
 
-                <Reorder.Group
-                  axis="y"
-                  values={stops}
-                  onReorder={setStops}
-                  className="space-y-2"
-                >
-                  {stops.map((stop, idx) => {
-                    const nextLeg = summary.legs[idx];
-                    const hasNextOutboundLeg =
-                      idx < stops.length - 1 && nextLeg && !nextLeg.isReturnLeg;
-                    return (
-                      <Reorder.Item
-                        key={stop.uid}
-                        value={stop}
-                        transition={shouldReduceMotion ? { duration: 0 } : undefined}
-                        className="space-y-2"
-                      >
-                        <div className="p-3 bg-[#F6F3EC] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between gap-2.5 shadow-sm">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div
-                              className="hidden sm:flex text-[#14120F]/40 hover:text-[#B08D3F] cursor-grab active:cursor-grabbing shrink-0"
-                              title="Drag to reorder"
-                            >
-                              <GripVertical className="w-4 h-4" />
-                            </div>
-
-                            <div
-                              className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
-                                idx === 0
-                                  ? "bg-[#1F4C4C] text-[#F6F3EC] border border-[#B08D3F]"
-                                  : "bg-[#14120F] text-[#E0C068]"
-                              }`}
-                            >
-                              {idx + 1}
-                            </div>
-
-                            {stop.imageSrc ? (
-                              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#DCD4C4] shrink-0">
-                                <Image
-                                  src={stop.imageSrc}
-                                  alt={stop.imageAlt || stop.name}
-                                  fill
-                                  sizes="40px"
-                                  className="object-cover"
-                                />
+                {stops.length === 0 ? (
+                  <div className="p-5 bg-[#F6F3EC] border border-dashed border-[#B08D3F]/60 rounded-xl text-center space-y-2">
+                    <div className="font-display text-base font-bold text-[#14120F]">
+                      Your Route Is Empty
+                    </div>
+                    <p className="font-body text-xs text-[#14120F]/70 max-w-md mx-auto">
+                      Choose a pickup point in Step 01, search or click places in Step 02, or tap any pin on the live map to start building your custom itinerary.
+                    </p>
+                  </div>
+                ) : (
+                  <Reorder.Group
+                    axis="y"
+                    values={stops}
+                    onReorder={setStops}
+                    className="space-y-2"
+                  >
+                    {stops.map((stop, idx) => {
+                      const nextLeg = summary.legs[idx];
+                      const hasNextOutboundLeg =
+                        idx < stops.length - 1 && nextLeg && !nextLeg.isReturnLeg;
+                      return (
+                        <Reorder.Item
+                          key={stop.uid}
+                          value={stop}
+                          transition={shouldReduceMotion ? { duration: 0 } : undefined}
+                          className="space-y-2"
+                        >
+                          <div className="p-3 bg-[#F6F3EC] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between gap-2.5 shadow-sm">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div
+                                className="hidden sm:flex text-[#14120F]/40 hover:text-[#B08D3F] cursor-grab active:cursor-grabbing shrink-0"
+                                title="Drag to reorder"
+                              >
+                                <GripVertical className="w-4 h-4" />
                               </div>
-                            ) : (
-                              <div className="w-10 h-10 rounded-lg bg-[#EFEAE0] border border-[#DCD4C4] flex items-center justify-center shrink-0">
-                                <MapPin className="w-4 h-4 text-[#B08D3F]" />
-                              </div>
-                            )}
 
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-display text-sm font-bold text-[#14120F] truncate">
-                                  {stop.shortName}
-                                </span>
-                                {idx === 0 && (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#1F4C4C] text-[#F6F3EC] font-mono text-[9px] font-bold uppercase shrink-0">
-                                    Pickup
+                              <div
+                                className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
+                                  idx === 0
+                                    ? "bg-[#1F4C4C] text-[#F6F3EC] border border-[#B08D3F]"
+                                    : "bg-[#14120F] text-[#E0C068]"
+                                }`}
+                              >
+                                {idx + 1}
+                              </div>
+
+                              {stop.imageSrc ? (
+                                <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#DCD4C4] shrink-0">
+                                  <Image
+                                    src={stop.imageSrc}
+                                    alt={stop.imageAlt || stop.name}
+                                    fill
+                                    sizes="40px"
+                                    className="object-cover"
+                                  />
+                                </div>
+                              ) : (
+                                <div className="w-10 h-10 rounded-lg bg-[#EFEAE0] border border-[#DCD4C4] flex items-center justify-center shrink-0">
+                                  <MapPin className="w-4 h-4 text-[#B08D3F]" />
+                                </div>
+                              )}
+
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-display text-sm font-bold text-[#14120F] truncate">
+                                    {stop.shortName}
                                   </span>
-                                )}
-                              </div>
-                              <div className="font-mono text-[10px] text-[#14120F]/60 truncate">
-                                {stop.regionLabel}
+                                  {idx === 0 && (
+                                    <span className="px-1.5 py-0.5 rounded bg-[#1F4C4C] text-[#F6F3EC] font-mono text-[9px] font-bold uppercase shrink-0">
+                                      Pickup
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="font-mono text-[10px] text-[#14120F]/60 truncate">
+                                  {stop.regionLabel}
+                                </div>
                               </div>
                             </div>
-                          </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
-                            {idx > 0 && (
+                            <div className="flex items-center gap-1 shrink-0">
+                              {idx > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleMakePickup(idx)}
+                                  title="Set as initial pickup point"
+                                  className="hidden sm:inline-flex px-2 py-1 rounded bg-[#EFEAE0] hover:bg-[#1F4C4C] text-[#1F4C4C] hover:text-white font-mono text-[10px] font-bold uppercase transition-colors cursor-pointer mr-0.5"
+                                >
+                                  Pickup
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={() => handleMakePickup(idx)}
-                                title="Set as initial pickup point"
-                                className="hidden sm:inline-flex px-2 py-1 rounded bg-[#EFEAE0] hover:bg-[#1F4C4C] text-[#1F4C4C] hover:text-white font-mono text-[10px] font-bold uppercase transition-colors cursor-pointer mr-0.5"
+                                onClick={() => handleMoveStop(idx, -1)}
+                                disabled={idx === 0}
+                                aria-label={`Move ${stop.shortName} earlier`}
+                                className="p-1.5 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                               >
-                                Pickup
+                                <ArrowUp className="w-3.5 h-3.5" />
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleMoveStop(idx, -1)}
-                              disabled={idx === 0}
-                              aria-label={`Move ${stop.shortName} earlier`}
-                              className="p-1.5 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                            >
-                              <ArrowUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleMoveStop(idx, 1)}
-                              disabled={idx === stops.length - 1}
-                              aria-label={`Move ${stop.shortName} later`}
-                              className="p-1.5 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                            >
-                              <ArrowDown className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveStop(stop.uid)}
-                              disabled={stops.length <= 1}
-                              aria-label={`Remove ${stop.shortName}`}
-                              className="p-1.5 rounded-lg bg-[#EFEAE0] hover:bg-red-100 text-[#14120F]/70 hover:text-red-700 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => handleMoveStop(idx, 1)}
+                                disabled={idx === stops.length - 1}
+                                aria-label={`Move ${stop.shortName} later`}
+                                className="p-1.5 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveStop(stop.uid)}
+                                aria-label={`Remove ${stop.shortName}`}
+                                className="p-1.5 rounded-lg bg-[#EFEAE0] hover:bg-red-100 text-[#14120F]/70 hover:text-red-700 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
-                        </div>
 
-                        {hasNextOutboundLeg && (
-                          <div className="ml-5 pl-3.5 border-l-2 border-dashed border-[#B08D3F]/60 py-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#1F4C4C]">
-                            <Navigation className="w-3 h-3 text-[#B08D3F]" />
-                            {nextLeg.isReliable ? (
-                              <span>
-                                <strong>~{nextLeg.distanceKm} km</strong> · ~{nextLeg.durationLabel}{" "}
-                                <span className="text-[#14120F]/55">({nextLeg.roadCharacter})</span>
-                              </span>
-                            ) : (
-                              <span className="text-[#14120F]/70">{nextLeg.roadCharacter}</span>
-                            )}
-                          </div>
-                        )}
-                      </Reorder.Item>
-                    );
-                  })}
-                </Reorder.Group>
+                          {hasNextOutboundLeg && (
+                            <div className="ml-5 pl-3.5 border-l-2 border-dashed border-[#B08D3F]/60 py-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#1F4C4C]">
+                              <Navigation className="w-3 h-3 text-[#B08D3F]" />
+                              {nextLeg.isReliable ? (
+                                <span>
+                                  <strong>~{nextLeg.distanceKm} km</strong> · ~{nextLeg.durationLabel}{" "}
+                                  <span className="text-[#14120F]/55">({nextLeg.roadCharacter})</span>
+                                </span>
+                              ) : (
+                                <span className="text-[#14120F]/70">{nextLeg.roadCharacter}</span>
+                              )}
+                            </div>
+                          )}
+                        </Reorder.Item>
+                      );
+                    })}
+                  </Reorder.Group>
+                )}
 
                 {isRoundTrip &&
                   stops.length >= 2 &&
@@ -1304,7 +1350,7 @@ export default function TripPlannerStudio() {
             {/* RIGHT COLUMN (6 cols, sticky on desktop): Interactive Route Map */}
             <div
               id="route-map-panel"
-              className="lg:col-span-6 lg:sticky lg:top-24 space-y-3"
+              className="lg:col-span-6 lg:sticky lg:top-28 space-y-3"
             >
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
@@ -1330,6 +1376,7 @@ export default function TripPlannerStudio() {
                 stops={stops}
                 isRoundTrip={isRoundTrip}
                 summary={effectiveSummary}
+                resetTrigger={resetCount}
                 onAddDestination={handleAddDestination}
                 onAddPlaceStop={handleAddPlaceStop}
                 onRemoveStop={handleRemoveStop}
@@ -1338,12 +1385,20 @@ export default function TripPlannerStudio() {
 
               {/* Compact Quick Summary & Navigation Bar under Sticky Map */}
               <div className="liquid-glass-paper rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <div className="text-[#14120F]/80 truncate max-w-full sm:max-w-[60%]">
-                  <span className="font-bold text-[#1F4C4C]">Route: </span>
-                  <span>
-                    {stops.map((s) => s.shortName).join(" → ")}
-                    {isRoundTrip && stops.length > 1 ? ` → ${stops[0].shortName}` : ""}
-                  </span>
+                <div className="text-[#14120F]/80 min-w-0 flex-1 truncate">
+                  {stops.length === 0 ? (
+                    <span className="text-[#14120F]/65">
+                      Route preview ready — select your pickup or destinations
+                    </span>
+                  ) : (
+                    <>
+                      <span className="font-bold text-[#1F4C4C]">Route: </span>
+                      <span>
+                        {stops.map((s) => s.shortName).join(" → ")}
+                        {isRoundTrip && stops.length > 1 ? ` → ${stops[0].shortName}` : ""}
+                      </span>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -1577,10 +1632,20 @@ export default function TripPlannerStudio() {
                 </h2>
               </div>
 
-              <span className="px-4 py-1.5 rounded-full liquid-glass-pill text-[#E0C068] border-[#B08D3F]/75 font-mono text-xs font-bold uppercase tracking-wider">
-                {isRoundTrip ? "Round Trip" : "One-Way"} · {stops.length}{" "}
-                {stops.length === 1 ? "Stop" : "Stops"}
-              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-4 py-1.5 rounded-full liquid-glass-dark text-[#E0C068] border-[#B08D3F]/75 font-mono text-xs font-bold uppercase tracking-wider">
+                  {isRoundTrip ? "Round Trip" : "One-Way"} · {stops.length}{" "}
+                  {stops.length === 1 ? "Stop" : "Stops"}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleResetEverything}
+                  className="px-3 py-1.5 rounded-full bg-[#F6F3EC] hover:bg-[#14120F] text-[#14120F] hover:text-[#E0C068] border border-[#DCD4C4] hover:border-[#B08D3F] font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -1625,7 +1690,7 @@ export default function TripPlannerStudio() {
                     <div>
                       <span className="font-semibold text-[#14120F]">Pickup From: </span>
                       <span className="text-[#14120F]/85">
-                        {stops[0]?.name || "Flexible"}
+                        {stops[0]?.name || "Not selected yet"}
                       </span>
                     </div>
                   </div>
@@ -1635,7 +1700,9 @@ export default function TripPlannerStudio() {
                     <div>
                       <span className="font-semibold text-[#14120F]">Route: </span>
                       <span className="text-[#14120F]/85">
-                        {stops.map((s) => s.shortName).join(" ➔ ")}
+                        {stops.length === 0
+                          ? "No stops selected yet — pick places above or tap the map"
+                          : stops.map((s) => s.shortName).join(" ➔ ")}
                         {isRoundTrip && stops.length > 1 ? ` ➔ ${stops[0].shortName}` : ""}
                       </span>
                     </div>

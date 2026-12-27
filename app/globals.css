@@ -244,6 +244,10 @@ body {
   font-family: var(--font-body), sans-serif !important;
 }
 
+.leaflet-container.rv-map-tap-mode {
+  cursor: crosshair !important;
+}
+
 .leaflet-tooltip {
   background: rgba(20, 18, 15, 0.94) !important;
   color: #F6F3EC !important;

@@ -10,6 +10,7 @@ interface TripMapCanvasProps {
   stops: ItineraryStop[];
   isRoundTrip: boolean;
   summary: ItinerarySummary;
+  resetTrigger?: number;
   onAddDestination: (dest: TripDestination) => void;
   onAddPlaceStop: (stop: ItineraryStop) => void;
   onRemoveStop: (uid: string) => void;

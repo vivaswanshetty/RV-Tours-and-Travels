@@ -36,6 +36,7 @@ interface LeafletTripMapProps {
   stops: ItineraryStop[];
   isRoundTrip: boolean;
   summary: ItinerarySummary;
+  resetTrigger?: number;
   onAddDestination: (dest: TripDestination) => void;
   onAddPlaceStop: (stop: ItineraryStop) => void;
   onRemoveStop: (uid: string) => void;
@@ -181,6 +182,7 @@ export default function LeafletTripMap({
   stops,
   isRoundTrip,
   summary,
+  resetTrigger = 0,
   onAddDestination,
   onAddPlaceStop,
   onRemoveStop,
@@ -196,12 +198,17 @@ export default function LeafletTripMap({
   const tileFallbackAppliedRef = useRef(false);
 
   const [tileMode, setTileMode] = useState<TileLayerId>("street");
-  const [regionMode, setRegionMode] = useState<RegionPresetId>("fit");
+  const [regionState, setRegionState] = useState<{ mode: RegionPresetId; trigger: number }>({
+    mode: "fit",
+    trigger: 0,
+  });
+  const regionMode: RegionPresetId =
+    regionState.trigger === resetTrigger ? regionState.mode : "fit";
   const [clickToAddEnabled, setClickToAddEnabled] = useState(true);
   const [isResolvingClick, setIsResolvingClick] = useState(false);
   const [isFetchingRoute, setIsFetchingRoute] = useState(false);
   const [inspectedStopUid, setInspectedStopUid] = useState<string | null>(null);
-  const [mapZoom, setMapZoom] = useState(8);
+  const [mapZoom, setMapZoom] = useState(7);
   const [roadGeoCoords, setRoadGeoCoords] = useState<[number, number][] | null>(null);
 
   // Keep latest callbacks in refs via effect so Leaflet listeners stay fresh
@@ -238,8 +245,8 @@ export default function LeafletTripMap({
     if (!mapDivRef.current || mapRef.current) return;
 
     const map = L.map(mapDivRef.current, {
-      center: [13.5, 74.9],
-      zoom: 8,
+      center: [13.8, 75.6],
+      zoom: 7,
       minZoom: 4,
       maxZoom: 18,
       zoomControl: false,
@@ -405,7 +412,7 @@ export default function LeafletTripMap({
 
     // "fit"
     if (mappedStops.length === 0) {
-      map.flyTo([13.3409, 74.7421], 8, { duration: 0.5 });
+      map.flyTo([13.8, 75.6], 7, { duration: 0.45 });
     } else if (mappedStops.length === 1) {
       map.flyTo([mappedStops[0].stop.lat!, mappedStops[0].stop.lng!], 10, {
         duration: 0.5,
@@ -417,6 +424,20 @@ export default function LeafletTripMap({
       map.flyToBounds(bounds, { padding: [55, 55], maxZoom: 11, duration: 0.6 });
     }
   };
+
+  // Toggle tap cursor class on Leaflet's container without replacing DOM className via JSX
+  useEffect(() => {
+    const container = mapRef.current?.getContainer();
+    if (container) {
+      container.classList.toggle("rv-map-tap-mode", clickToAddEnabled);
+    }
+  }, [clickToAddEnabled]);
+
+  // Reset map viewport cleanly when caller triggers a full reset (no setState in effect)
+  useEffect(() => {
+    if (resetTrigger === 0) return;
+    mapRef.current?.flyTo([13.8, 75.6], 7, { duration: 0.45 });
+  }, [resetTrigger]);
 
   const mappedCoordsKey = useMemo(
     () =>
@@ -434,7 +455,7 @@ export default function LeafletTripMap({
   }, [mappedCoordsKey, regionMode]);
 
   const handleSelectRegion = (mode: RegionPresetId) => {
-    setRegionMode(mode);
+    setRegionState({ mode, trigger: resetTrigger });
     applyRegionViewport(mode);
   };
 
@@ -558,59 +579,7 @@ export default function LeafletTripMap({
     const selectedIds = new Set(stops.map((s) => s.destinationId).filter(Boolean));
     const occupiedLabelBoxes: ScreenBox[] = [];
 
-    // Helper to check & reserve screen-space label bounding boxes so labels never pile up
-    const tryReserveLabelBox = (
-      lat: number,
-      lng: number,
-      text: string,
-      isActiveStop = false
-    ): boolean => {
-      if (!map) return false;
-      const pt = map.project([lat, lng], mapZoom);
-      const width = Math.min(180, text.length * 6.8 + (isActiveStop ? 48 : 26));
-      const height = isActiveStop ? 28 : 22;
-      const box: ScreenBox = {
-        x1: pt.x - (isActiveStop ? 14 : 6),
-        y1: pt.y - height / 2 - 3,
-        x2: pt.x + width + 6,
-        y2: pt.y + height / 2 + 3,
-      };
-      const collides = occupiedLabelBoxes.some((other) => boxesOverlap(box, other));
-      if (!isActiveStop && collides) {
-        return false;
-      }
-      occupiedLabelBoxes.push(box);
-      return true;
-    };
-
-    // Pass 1: Render active numbered route stops first and reserve their screen boxes
-    for (const { stop, orderNumber } of mappedStops) {
-      const isStart = orderNumber === 1;
-      const badgeBg = isStart ? "#1F4C4C" : "#14120F";
-      const displayText = `${isStart ? "START · " : ""}${stop.shortName}`;
-      tryReserveLabelBox(stop.lat!, stop.lng!, displayText, true);
-
-      const icon = L.divIcon({
-        className: "rv-active-pin",
-        html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-13px,-13px);cursor:pointer;">
-          <span style="width:26px;height:26px;border-radius:9999px;background:${badgeBg};color:#E0C068;border:2.5px solid #E0C068;box-shadow:0 4px 12px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:11px;font-weight:800;flex-shrink:0;">${orderNumber}</span>
-          <span style="background:#14120F;color:#F6F3EC;border:1.5px solid #B08D3F;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);">${escapeHtml(
-            displayText
-          )}</span>
-        </div>`,
-        iconSize: [26, 26],
-        iconAnchor: [13, 13],
-      });
-
-      const marker = L.marker([stop.lat!, stop.lng!], { icon, zIndexOffset: 500 });
-      marker.on("click", (e) => {
-        L.DomEvent.stopPropagation(e);
-        setInspectedStopUid(stop.uid);
-      });
-      marker.addTo(markersGroup);
-    }
-
-    // Pass 2: Render unselected catalog & India landmarks with collision-free labels
+    // Pass 2 list built early so label collision checks can avoid drawing labels over nearby pin dots
     const candidatePlaces: {
       id: string;
       shortName: string;
@@ -651,11 +620,80 @@ export default function LeafletTripMap({
       }
     }
 
+    const candidateDotBoxes = candidatePlaces.map((c) => {
+      const dotPt = map ? map.project([c.lat, c.lng], mapZoom) : null;
+      return {
+        id: c.id,
+        dotBox: dotPt
+          ? { x1: dotPt.x - 10, y1: dotPt.y - 10, x2: dotPt.x + 10, y2: dotPt.y + 10 }
+          : null,
+      };
+    });
+
+    // Helper to check & reserve screen-space label bounding boxes so neither labels nor pin dots collide
+    const tryReserveLabelBox = (
+      id: string,
+      lat: number,
+      lng: number,
+      text: string,
+      isActiveStop = false
+    ): boolean => {
+      if (!map) return false;
+      const pt = map.project([lat, lng], mapZoom);
+      const width = Math.min(185, text.length * 7 + (isActiveStop ? 50 : 28));
+      const height = isActiveStop ? 28 : 22;
+      const box: ScreenBox = {
+        x1: pt.x - (isActiveStop ? 14 : 6),
+        y1: pt.y - height / 2 - 4,
+        x2: pt.x + width + 8,
+        y2: pt.y + height / 2 + 4,
+      };
+
+      const collidesWithLabels = occupiedLabelBoxes.some((other) => boxesOverlap(box, other));
+      const collidesWithOtherDot = candidateDotBoxes.some(
+        (other) => other.id !== id && other.dotBox && boxesOverlap(box, other.dotBox)
+      );
+
+      if (!isActiveStop && (collidesWithLabels || collidesWithOtherDot)) {
+        return false;
+      }
+      occupiedLabelBoxes.push(box);
+      return true;
+    };
+
+    // Pass 1: Render active numbered route stops first and reserve their screen boxes
+    for (const { stop, orderNumber } of mappedStops) {
+      const isStart = orderNumber === 1;
+      const badgeBg = isStart ? "#1F4C4C" : "#14120F";
+      const displayText = `${isStart ? "START · " : ""}${stop.shortName}`;
+      tryReserveLabelBox(stop.destinationId || stop.uid, stop.lat!, stop.lng!, displayText, true);
+
+      const icon = L.divIcon({
+        className: "rv-active-pin",
+        html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-13px,-13px);cursor:pointer;">
+          <span style="width:26px;height:26px;border-radius:9999px;background:${badgeBg};color:#E0C068;border:2.5px solid #E0C068;box-shadow:0 4px 12px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:11px;font-weight:800;flex-shrink:0;">${orderNumber}</span>
+          <span style="background:#14120F;color:#F6F3EC;border:1.5px solid #B08D3F;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);">${escapeHtml(
+            displayText
+          )}</span>
+        </div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+      });
+
+      const marker = L.marker([stop.lat!, stop.lng!], { icon, zIndexOffset: 500 });
+      marker.on("click", (e) => {
+        L.DomEvent.stopPropagation(e);
+        setInspectedStopUid(stop.uid);
+      });
+      marker.addTo(markersGroup);
+    }
+
     for (const place of candidatePlaces) {
       const wantsLabel =
         mapZoom >= 8 || (mapZoom <= 7 && MAJOR_INDIA_HUB_IDS.has(place.id));
       const showLabel =
-        wantsLabel && tryReserveLabelBox(place.lat, place.lng, place.shortName, false);
+        wantsLabel &&
+        tryReserveLabelBox(place.id, place.lat, place.lng, place.shortName, false);
 
       const icon = L.divIcon({
         className: "rv-unselected-pin",
@@ -665,7 +703,7 @@ export default function LeafletTripMap({
           };box-shadow:0 2px 6px rgba(0,0,0,0.45);display:block;flex-shrink:0;"></span>
           ${
             showLabel
-              ? `<span style="background:rgba(20,18,15,0.88);color:#F6F3EC;border:1px solid rgba(176,141,63,0.45);padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${escapeHtml(
+              ? `<span style="background:rgba(20,18,15,0.92);color:#F6F3EC;border:1px solid rgba(176,141,63,0.5);padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${escapeHtml(
                   place.shortName
                 )}</span>`
               : ""
@@ -675,7 +713,10 @@ export default function LeafletTripMap({
         iconAnchor: [7, 7],
       });
 
-      const marker = L.marker([place.lat, place.lng], { icon });
+      const marker = L.marker([place.lat, place.lng], {
+        icon,
+        zIndexOffset: showLabel ? 220 : 20,
+      });
       marker.bindTooltip(
         `Click to add <strong>${escapeHtml(place.shortName)}</strong> (${escapeHtml(
           place.regionLabel
@@ -786,23 +827,23 @@ export default function LeafletTripMap({
 
       {/* Interactive Leaflet Map Canvas */}
       <div className="relative w-full h-[380px] sm:h-[440px] lg:h-[520px] bg-[#1C1914]">
-        <div
-          ref={mapDivRef}
-          className={`w-full h-full z-0 ${
-            clickToAddEnabled ? "cursor-crosshair" : "cursor-grab"
-          }`}
-        />
+        {/* Keep static className on Leaflet root container so React never overwrites Leaflet's .leaflet-container classes */}
+        <div ref={mapDivRef} className="w-full h-full z-0" />
 
-        {/* Quick Instruction Pill when route has 1 stop */}
+        {/* Quick Instruction Pill when route has 0 or 1 stop */}
         {!isResolvingClick && !isFetchingRoute && stops.length <= 1 && (
-          <div className="pointer-events-none absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full liquid-glass-pill border-[#B08D3F]/65 text-[10px] font-mono text-[#E0C068]">
-            Tap any pin or map spot — or search places on the left
+          <div className="pointer-events-none absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full bg-[#14120F]/90 backdrop-blur-md border border-[#B08D3F]/65 text-[10px] font-mono text-[#E0C068] shadow-md max-w-[85%] truncate">
+            {clickToAddEnabled
+              ? stops.length === 0
+                ? "Click any pin or tap map to start your trip"
+                : "Tap any pin or map spot to add next stop"
+              : "Tap map is paused — click pins or search on left"}
           </div>
         )}
 
         {/* Status Indicator Pill (Resolving Click / Routing) */}
         {(isResolvingClick || isFetchingRoute) && (
-          <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full liquid-glass-pill border-[#B08D3F]/80 text-[11px] font-mono text-[#E0C068] flex items-center gap-2">
+          <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full bg-[#14120F]/90 backdrop-blur-md border border-[#B08D3F]/80 text-[11px] font-mono text-[#E0C068] flex items-center gap-2 shadow-md">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C9A227]" />
             <span>
               {isResolvingClick ? "Adding clicked location..." : "Calculating road route..."}
@@ -811,73 +852,89 @@ export default function LeafletTripMap({
         )}
       </div>
 
-      {/* Bottom Interactive Map Footer & Inspected Stop Bar */}
-      <div className="px-4 sm:px-6 py-3 bg-[#14120F]/60 backdrop-blur-md border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          {inspectedStop?.imageSrc ? (
-            <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-[#B08D3F]/60 shrink-0">
-              <Image
-                src={inspectedStop.imageSrc}
-                alt={inspectedStop.imageAlt || inspectedStop.name}
-                fill
-                sizes="44px"
-                className="object-cover"
-              />
-            </div>
-          ) : (
-            <div className="w-11 h-11 rounded-lg bg-[#14120F] border border-[#383229] flex items-center justify-center shrink-0">
-              <MapPin className="w-5 h-5 text-[#C9A227]" />
-            </div>
-          )}
+      {/* Bottom Interactive Map Footer & Inspected Stop Bar (Clean 2-row layout, zero collisions) */}
+      <div className="px-4 py-3 bg-[#14120F]/70 backdrop-blur-md border-t border-white/10 space-y-2.5">
+        {/* Row 1: Inspected Stop Title + Remove Action */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {inspectedStop?.imageSrc ? (
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#B08D3F]/60 shrink-0">
+                <Image
+                  src={inspectedStop.imageSrc}
+                  alt={inspectedStop.imageAlt || inspectedStop.name}
+                  fill
+                  sizes="40px"
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <div className="w-10 h-10 rounded-lg bg-[#14120F] border border-[#383229] flex items-center justify-center shrink-0">
+                <MapPin className="w-4 h-4 text-[#C9A227]" />
+              </div>
+            )}
 
-          <div className="min-w-0">
-            <div className="font-mono text-[10px] text-[#C9A227] uppercase tracking-wider truncate">
-              {inspectedStop ? inspectedStop.regionLabel : "Route Preview"}
-            </div>
-            <div className="font-display text-sm sm:text-base font-bold text-[#F6F3EC] truncate">
-              {inspectedStop ? inspectedStop.name : "Select or click any place on the map"}
+            <div className="min-w-0 flex-1">
+              <div className="font-mono text-[10px] text-[#C9A227] uppercase tracking-wider truncate">
+                {inspectedStop ? inspectedStop.regionLabel : "RAW MAP CANVAS"}
+              </div>
+              <div className="font-display text-sm sm:text-base font-bold text-[#F6F3EC] truncate">
+                {inspectedStop
+                  ? inspectedStop.name
+                  : "No stops yet — click a pin or tap map to start"}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs font-mono shrink-0">
-          {isRoundTrip && mappedStops.length >= 2 && (
-            <span className="inline-flex items-center gap-1 text-[#4DA3A3]">
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Round Trip</span>
-            </span>
-          )}
-
-          {summary.mappedLegCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-[#E0C068]">
-              <Navigation className="w-3.5 h-3.5 text-[#C9A227]" />
-              <span>
-                ~{summary.totalMappedDistanceKm} km · ~{summary.totalDurationLabel}
-              </span>
-            </span>
-          )}
-
-          {inspectedStop && stops.length > 1 && (
+          {inspectedStop && (
             <button
               type="button"
               onClick={() => onRemoveStop(inspectedStop.uid)}
-              className="p-2 rounded-lg liquid-glass-pill hover:border-red-400/60 text-[#F6F3EC]/70 hover:text-red-300 transition-colors cursor-pointer"
+              className="p-2 rounded-lg liquid-glass-pill hover:border-red-400/60 text-[#F6F3EC]/70 hover:text-red-300 transition-colors cursor-pointer shrink-0"
               title={`Remove ${inspectedStop.shortName}`}
               aria-label={`Remove ${inspectedStop.shortName}`}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}
+        </div>
 
-          <a
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass-pill hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-[#B08D3F]/75 font-bold transition-colors whitespace-nowrap"
-          >
-            <span>Open in Google Maps</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+        {/* Row 2: Route Meta Pills + Google Maps Link */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono pt-0.5 border-t border-white/[0.06]">
+          <div className="flex flex-wrap items-center gap-2">
+            {mappedStops.length >= 2 && isRoundTrip && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1F4C4C]/35 border border-[#2E6B6B]/60 text-[#7AD1D1]">
+                <RotateCcw className="w-3 h-3" />
+                <span>Round Trip</span>
+              </span>
+            )}
+
+            {summary.mappedLegCount > 0 ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full liquid-glass-pill text-[#E0C068]">
+                <Navigation className="w-3.5 h-3.5 text-[#C9A227]" />
+                <span>
+                  ~{summary.totalMappedDistanceKm} km · ~{summary.totalDurationLabel}
+                </span>
+              </span>
+            ) : (
+              <span className="text-[11px] text-[#F6F3EC]/60">
+                {stops.length === 0
+                  ? "Select pickup & destinations to preview route"
+                  : `${stops.length} stop selected — add another to calculate distance`}
+              </span>
+            )}
+          </div>
+
+          {stops.length > 0 && (
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-pill hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-[#B08D3F]/75 font-bold transition-colors whitespace-nowrap"
+            >
+              <span>Open in Google Maps</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
       </div>
     </div>
