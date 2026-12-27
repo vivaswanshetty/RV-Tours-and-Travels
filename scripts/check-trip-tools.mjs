@@ -7,13 +7,20 @@ import {
 } from "../lib/vehicle-recommender.ts";
 import {
   TRIP_DESTINATIONS,
+  SEARCHABLE_INDIA_PLACES,
   PRESET_ITINERARIES,
   calculateItinerarySummary,
   destinationToStop,
   createCustomStop,
+  searchablePlaceToStop,
+  searchIndianPlaces,
   buildTripItineraryWhatsAppUrl,
   buildGoogleMapsRouteUrl,
 } from "../lib/trip-planner.ts";
+import {
+  INDIA_OUTLINE_GEO,
+  KARNATAKA_OUTLINE_GEO,
+} from "../lib/india-geo.ts";
 
 // 1. Verify all fleet & destination images exist in public/
 for (const cfg of Object.values(FLEET_CAPACITY_CONFIG)) {
@@ -119,4 +126,21 @@ assert.ok(decodeURIComponent(waUrl).includes("Premium SUV / MUV (Smart Match)"))
 const mapsUrl = buildGoogleMapsRouteUrl(presetStops, true);
 assert.ok(mapsUrl.startsWith("https://www.google.com/maps/dir/"));
 
-console.log("All vehicle-recommender & trip-planner self-checks passed!");
+// 4. Test Google/YouTube-style place autocomplete search & Full-India geo boundaries
+const sringeriMatches = searchIndianPlaces("sri");
+assert.ok(
+  sringeriMatches.some((p) => p.id === "sringeri"),
+  "Searching 'sri' should suggest Sringeri"
+);
+const ootyMatches = searchIndianPlaces("oot");
+assert.ok(ootyMatches[0]?.id === "ooty", "Searching 'oot' should rank Ooty first");
+
+const defaultTrending = searchIndianPlaces("");
+assert.ok(defaultTrending.length >= 5, "Empty search should provide trending suggestions");
+
+const ootyStop = searchablePlaceToStop(ootyMatches[0], "t1");
+assert.ok(typeof ootyStop.lat === "number" && typeof ootyStop.lng === "number");
+assert.ok(SEARCHABLE_INDIA_PLACES.length >= 30);
+assert.ok(INDIA_OUTLINE_GEO.length >= 30 && KARNATAKA_OUTLINE_GEO.length >= 10);
+
+console.log("All vehicle-recommender, search autocomplete & India map self-checks passed!");

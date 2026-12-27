@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Phone, ArrowRight, Compass, Sparkles, Route } from "lucide-react";
+import { Phone, ArrowRight, Compass, Car, Route } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 import TicketButton from "./TicketButton";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -19,7 +19,7 @@ export default function CtaBanner() {
           >
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#E0C068]">
-                <Sparkles className="w-3.5 h-3.5 text-[#C9A227]" />
+                <Car className="w-3.5 h-3.5 text-[#C9A227]" />
                 <span>SMART FLEET MATCHMAKER</span>
               </div>
               <h3 className="font-display text-2xl font-bold text-[#F6F3EC] group-hover:text-[#E0C068] transition-colors">

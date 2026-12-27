@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Phone, ArrowRight, Compass, ShieldCheck, MapPin, Radio, Plane, Clock, Award, Car, Sparkles, Route } from "lucide-react";
+import { Phone, ArrowRight, Compass, ShieldCheck, MapPin, Radio, Plane, Clock, Award, Car, Route } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { openTripBookingModal } from "./StickyQuoteTab";
@@ -104,7 +104,7 @@ export default function Hero() {
             href="/fleet#find-your-ride"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-[#B08D3F]/20 border border-white/15 hover:border-[#E0C068] text-xs sm:text-sm font-body font-semibold text-[#F6F3EC] hover:text-[#E0C068] transition-all shadow-sm"
           >
-            <Sparkles className="w-4 h-4 text-[#C9A227]" />
+            <Car className="w-4 h-4 text-[#C9A227]" />
             <span>Find Your Perfect Ride</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>

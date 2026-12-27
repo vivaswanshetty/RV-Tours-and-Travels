@@ -23,6 +23,19 @@ export interface TripDestination {
   description: string;
 }
 
+export interface SearchableIndiaPlace {
+  id: string;
+  name: string;
+  shortName: string;
+  regionLabel: string;
+  category: DestinationCategory;
+  lat: number;
+  lng: number;
+  terrain: "coastal" | "ghats" | "highway";
+  keywords?: string[];
+  imageSrc?: string;
+}
+
 export interface ItineraryStop {
   uid: string;
   destinationId: string | null; // null when user adds an unmapped custom stop
@@ -368,6 +381,123 @@ export const TRIP_DESTINATIONS: TripDestination[] = [
     description: "Comfortable long-distance highway drops and roundtrips to Bengaluru.",
   },
 ];
+
+/**
+ * Extended Karnataka & All-India places for Google/YouTube-style instant search
+ * autocomplete and Full-India map plotting.
+ */
+export const SEARCHABLE_INDIA_PLACES: SearchableIndiaPlace[] = [
+  { id: "manipal", name: "Manipal University & End Point", shortName: "Manipal", regionLabel: "Udupi District, Karnataka", category: "coastal", lat: 13.3525, lng: 74.7868, terrain: "coastal", keywords: ["kmc", "mit", "mahe", "student"] },
+  { id: "kundapura", name: "Kundapura & Maravanthe Beach", shortName: "Kundapura", regionLabel: "Coastal Karnataka", category: "coastal", lat: 13.6214, lng: 74.6901, terrain: "coastal", keywords: ["maravanthe", "nh66"] },
+  { id: "agumbe", name: "Agumbe Rainforest & Sunset Point", shortName: "Agumbe", regionLabel: "Shivamogga Ghats, Karnataka", category: "ghats", lat: 13.5026, lng: 75.0906, terrain: "ghats", keywords: ["ghats", "sunset", "rainforest"] },
+  { id: "sringeri", name: "Sringeri Sri Sharada Peetham", shortName: "Sringeri", regionLabel: "Chikkamagaluru, Karnataka", category: "temples", lat: 13.4184, lng: 75.2528, terrain: "ghats", keywords: ["sharada", "temple", "matha"] },
+  { id: "horanadu", name: "Horanadu Annapoorneshwari Temple", shortName: "Horanadu", regionLabel: "Chikkamagaluru, Karnataka", category: "temples", lat: 13.2663, lng: 75.3447, terrain: "ghats", keywords: ["annapoorneshwari", "temple"] },
+  { id: "kudremukh", name: "Kudremukh National Park & Peaks", shortName: "Kudremukh", regionLabel: "Western Ghats, Karnataka", category: "ghats", lat: 13.2248, lng: 75.2557, terrain: "ghats", keywords: ["trek", "hills", "kalasa"] },
+  { id: "karkala", name: "Karkala Gomateshwara & Chaturmukha", shortName: "Karkala", regionLabel: "Udupi District, Karnataka", category: "temples", lat: 13.2151, lng: 74.9963, terrain: "coastal", keywords: ["bahubali", "jain"] },
+  { id: "moodabidri", name: "Moodabidri Thousand Pillar Basadi", shortName: "Moodabidri", regionLabel: "Dakshina Kannada, Karnataka", category: "temples", lat: 13.0695, lng: 74.993, terrain: "coastal", keywords: ["basadi", "jain"] },
+  { id: "mangalore-city", name: "Mangalore City & Panambur Beach", shortName: "Mangalore City", regionLabel: "Dakshina Kannada, Karnataka", category: "coastal", lat: 12.9141, lng: 74.856, terrain: "coastal", keywords: ["mangaluru", "railway", "junction", "central"] },
+  { id: "karwar", name: "Karwar Beaches & Warship Museum", shortName: "Karwar", regionLabel: "Uttara Kannada, Karnataka", category: "coastal", lat: 14.8185, lng: 74.1416, terrain: "coastal", keywords: ["rabindranath", "devbagh"] },
+  { id: "dandeli", name: "Dandeli Kali River & Wildlife", shortName: "Dandeli", regionLabel: "Uttara Kannada, Karnataka", category: "ghats", lat: 15.2361, lng: 74.6173, terrain: "ghats", keywords: ["rafting", "forest", "resort"] },
+  { id: "jog-falls", name: "Jog Falls (Gerosoppa)", shortName: "Jog Falls", regionLabel: "Shivamogga, Karnataka", category: "ghats", lat: 14.2294, lng: 74.8124, terrain: "ghats", keywords: ["waterfall", "honnavar"] },
+  { id: "shivamogga", name: "Shivamogga & Sakrebailu Camp", shortName: "Shivamogga", regionLabel: "Central Karnataka", category: "heritage", lat: 13.9299, lng: 75.5681, terrain: "highway", keywords: ["shimoga"] },
+  { id: "hassan", name: "Hassan & Shravanabelagola", shortName: "Hassan", regionLabel: "South Karnataka", category: "heritage", lat: 13.0033, lng: 76.1004, terrain: "highway", keywords: ["shravanabelagola", "bahubali"] },
+  { id: "kabini", name: "Kabini Wildlife & Backwaters", shortName: "Kabini", regionLabel: "HD Kote, Karnataka", category: "ghats", lat: 11.9416, lng: 76.3318, terrain: "ghats", keywords: ["safari", "nagarhole"] },
+  { id: "bandipur", name: "Bandipur Tiger Reserve", shortName: "Bandipur", regionLabel: "Chamarajanagar, Karnataka", category: "ghats", lat: 11.6713, lng: 76.6345, terrain: "ghats", keywords: ["safari", "forest"] },
+  { id: "hubballi", name: "Hubballi & Dharwad", shortName: "Hubballi", regionLabel: "North Karnataka", category: "transit", lat: 15.3647, lng: 75.124, terrain: "highway", keywords: ["hubli", "airport"] },
+  { id: "badami", name: "Badami, Pattadakal & Aihole", shortName: "Badami", regionLabel: "Bagalkot Heritage, Karnataka", category: "heritage", lat: 15.9149, lng: 75.6768, terrain: "highway", keywords: ["caves", "chalukya"] },
+  { id: "vijayapura", name: "Vijayapura (Bijapur) Gol Gumbaz", shortName: "Vijayapura", regionLabel: "North Karnataka", category: "heritage", lat: 16.8302, lng: 75.71, terrain: "highway", keywords: ["bijapur", "gol gumbaz"] },
+  { id: "belagavi", name: "Belagavi & Gokak Falls", shortName: "Belagavi", regionLabel: "Northwest Karnataka", category: "heritage", lat: 15.8497, lng: 74.4977, terrain: "highway", keywords: ["belgaum"] },
+  { id: "ooty", name: "Ooty & Coonoor (Nilgiris)", shortName: "Ooty", regionLabel: "Tamil Nadu Hills", category: "ghats", lat: 11.4102, lng: 76.695, terrain: "ghats", keywords: ["udhagamandalam", "coonoor", "nilgiris"] },
+  { id: "wayanad", name: "Wayanad Hills & Edakkal Caves", shortName: "Wayanad", regionLabel: "North Kerala", category: "ghats", lat: 11.6854, lng: 76.132, terrain: "ghats", keywords: ["kalpetta", "kerala"] },
+  { id: "kannur", name: "Kannur & Bekal Fort", shortName: "Kannur", regionLabel: "Malabar Coast, Kerala", category: "coastal", lat: 11.8745, lng: 75.3704, terrain: "coastal", keywords: ["kasaragod", "bekal", "kerala", "cnn"] },
+  { id: "kochi", name: "Kochi & Fort Cochin", shortName: "Kochi", regionLabel: "Central Kerala", category: "coastal", lat: 9.9312, lng: 76.2673, terrain: "coastal", keywords: ["cochin", "ernakulam", "kerala", "cok"] },
+  { id: "munnar", name: "Munnar Tea Plantations", shortName: "Munnar", regionLabel: "Idukki Hills, Kerala", category: "ghats", lat: 10.0889, lng: 77.0595, terrain: "ghats", keywords: ["tea", "kerala"] },
+  { id: "alleppey", name: "Alleppey (Alappuzha) Backwaters", shortName: "Alleppey", regionLabel: "South Kerala", category: "coastal", lat: 9.4981, lng: 76.3388, terrain: "coastal", keywords: ["houseboat", "kumarakom", "kerala"] },
+  { id: "trivandrum", name: "Thiruvananthapuram & Kovalam", shortName: "Trivandrum", regionLabel: "Kerala Capital", category: "coastal", lat: 8.5241, lng: 76.9366, terrain: "coastal", keywords: ["padmanabhaswamy", "kovalam", "varkala"] },
+  { id: "kanyakumari", name: "Kanyakumari Triveni Sangam", shortName: "Kanyakumari", regionLabel: "Southern Tip of India, TN", category: "coastal", lat: 8.0883, lng: 77.5385, terrain: "coastal", keywords: ["vivekananda", "cape comorin"] },
+  { id: "madurai", name: "Madurai Meenakshi Amman Temple", shortName: "Madurai", regionLabel: "Tamil Nadu Heritage", category: "temples", lat: 9.9252, lng: 78.1198, terrain: "highway", keywords: ["meenakshi", "temple"] },
+  { id: "rameswaram", name: "Rameswaram & Dhanushkodi", shortName: "Rameswaram", regionLabel: "Ramanathapuram Coast, TN", category: "temples", lat: 9.2876, lng: 79.3129, terrain: "coastal", keywords: ["pamban", "jyotirlinga"] },
+  { id: "kodaikanal", name: "Kodaikanal Hill Station", shortName: "Kodaikanal", regionLabel: "Palani Hills, Tamil Nadu", category: "ghats", lat: 10.2381, lng: 77.4892, terrain: "ghats", keywords: ["hills", "lake"] },
+  { id: "chennai", name: "Chennai City & Mahabalipuram", shortName: "Chennai", regionLabel: "Tamil Nadu Coast", category: "transit", lat: 13.0827, lng: 80.2707, terrain: "highway", keywords: ["madras", "maa", "airport"] },
+  { id: "pondicherry", name: "Puducherry (Pondicherry)", shortName: "Puducherry", regionLabel: "Coromandel Coast", category: "coastal", lat: 11.9416, lng: 79.8083, terrain: "coastal", keywords: ["auroville", "white town"] },
+  { id: "tirupati", name: "Tirupati & Tirumala Balaji", shortName: "Tirupati", regionLabel: "Andhra Pradesh Pilgrimage", category: "temples", lat: 13.6288, lng: 79.4192, terrain: "highway", keywords: ["tirumala", "balaji", "venkateswara"] },
+  { id: "hyderabad", name: "Hyderabad City & Ramoji", shortName: "Hyderabad", regionLabel: "Telangana Capital", category: "heritage", lat: 17.385, lng: 78.4867, terrain: "highway", keywords: ["charminar", "hyd", "telangana"] },
+  { id: "kolhapur", name: "Kolhapur Mahalaxmi Temple", shortName: "Kolhapur", regionLabel: "South Maharashtra", category: "temples", lat: 16.705, lng: 74.2433, terrain: "highway", keywords: ["mahalaxmi", "ambabai"] },
+  { id: "pune", name: "Pune City & Lonavala", shortName: "Pune", regionLabel: "Maharashtra", category: "heritage", lat: 18.5204, lng: 73.8567, terrain: "highway", keywords: ["lonavala", "khandala"] },
+  { id: "mumbai", name: "Mumbai City & Airport", shortName: "Mumbai", regionLabel: "Maharashtra Coast", category: "transit", lat: 19.076, lng: 72.8777, terrain: "highway", keywords: ["bombay", "bom", "maharashtra"] },
+  { id: "shirdi", name: "Shirdi Sai Baba Temple", shortName: "Shirdi", regionLabel: "Ahmednagar, Maharashtra", category: "temples", lat: 19.7645, lng: 74.4762, terrain: "highway", keywords: ["sai baba", "nashik", "trimbakeshwar"] },
+  { id: "ahmedabad", name: "Ahmedabad & Gandhinagar", shortName: "Ahmedabad", regionLabel: "Gujarat", category: "heritage", lat: 23.0225, lng: 72.5714, terrain: "highway", keywords: ["gujarat", "sabarmati"] },
+  { id: "jaipur", name: "Jaipur Pink City", shortName: "Jaipur", regionLabel: "Rajasthan", category: "heritage", lat: 26.9124, lng: 75.7873, terrain: "highway", keywords: ["rajasthan", "amber", "hawa mahal"] },
+  { id: "new-delhi", name: "New Delhi NCR", shortName: "New Delhi", regionLabel: "National Capital", category: "transit", lat: 28.6139, lng: 77.209, terrain: "highway", keywords: ["delhi", "del", "agra", "ncr"] },
+  { id: "varanasi", name: "Varanasi (Kashi Vishwanath)", shortName: "Varanasi", regionLabel: "Uttar Pradesh", category: "temples", lat: 25.3176, lng: 82.9739, terrain: "highway", keywords: ["kashi", "banaras", "ganga"] },
+  { id: "kolkata", name: "Kolkata City", shortName: "Kolkata", regionLabel: "West Bengal", category: "heritage", lat: 22.5726, lng: 88.3639, terrain: "highway", keywords: ["calcutta", "bengal"] },
+];
+
+export function searchIndianPlaces(query: string, limit = 7): SearchableIndiaPlace[] {
+  const allPlaces: SearchableIndiaPlace[] = [
+    ...TRIP_DESTINATIONS.map((d) => ({
+      id: d.id,
+      name: d.name,
+      shortName: d.shortName,
+      regionLabel: d.regionLabel,
+      category: d.category,
+      lat: d.lat,
+      lng: d.lng,
+      terrain: d.terrain,
+      keywords: d.highlights,
+      imageSrc: d.imageSrc,
+    })),
+    ...SEARCHABLE_INDIA_PLACES,
+  ];
+
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    // Popular trending suggestions when user focuses empty search bar
+    const featuredIds = ["sringeri", "agumbe", "horanadu", "ooty", "wayanad", "tirupati", "mumbai"];
+    return featuredIds
+      .map((id) => allPlaces.find((p) => p.id === id))
+      .filter((p): p is SearchableIndiaPlace => Boolean(p))
+      .slice(0, limit);
+  }
+
+  const scored = allPlaces
+    .map((place) => {
+      const nameL = place.name.toLowerCase();
+      const shortL = place.shortName.toLowerCase();
+      const regionL = place.regionLabel.toLowerCase();
+      const kw = (place.keywords ?? []).join(" ").toLowerCase();
+
+      let score = 0;
+      if (shortL.startsWith(q)) score = 100;
+      else if (nameL.startsWith(q)) score = 90;
+      else if (shortL.includes(q)) score = 75;
+      else if (nameL.includes(q)) score = 65;
+      else if (kw.includes(q)) score = 45;
+      else if (regionL.includes(q)) score = 35;
+
+      return { place, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.place.shortName.localeCompare(b.place.shortName));
+
+  return scored.slice(0, limit).map((item) => item.place);
+}
+
+export function searchablePlaceToStop(place: SearchableIndiaPlace, uidSuffix: string): ItineraryStop {
+  return {
+    uid: `${place.id}-${uidSuffix}`,
+    destinationId: place.id,
+    name: place.name,
+    shortName: place.shortName,
+    regionLabel: place.regionLabel,
+    lat: place.lat,
+    lng: place.lng,
+    imageSrc: place.imageSrc,
+    imageAlt: place.name,
+    terrain: place.terrain,
+    isCustom: false,
+  };
+}
 
 export const STARTING_POINTS = [
   { id: "udupi", label: "Udupi City / Car Street", destinationId: "udupi" },

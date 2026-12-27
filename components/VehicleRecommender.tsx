@@ -9,7 +9,7 @@ import {
   Briefcase,
   Minus,
   Plus,
-  Sparkles,
+  Award,
   CheckCircle2,
   AlertTriangle,
   ArrowRight,
@@ -41,7 +41,7 @@ export interface VehicleRecommenderProps {
   selectedVehicleId?: FleetVehicleId | null;
   onPassengersChange?: (val: number) => void;
   onLuggageCountChange?: (val: number) => void;
-  onLuggageSizeChange?: (val: LuggageSizeId) => void;
+  onLuggageSizeChange?: (val: number extends never ? never : LuggageSizeId) => void;
   onSelectVehicle?: (evaluation: VehicleEvaluation, isRecommended: boolean) => void;
 }
 
@@ -204,7 +204,7 @@ export default function VehicleRecommender({
         {!isEmbedded && (
           <div className="max-w-3xl mb-10 sm:mb-12 space-y-3">
             <div className="inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-wider text-[#1F4C4C]">
-              <Sparkles className="w-3.5 h-3.5 text-[#B08D3F]" />
+              <Car className="w-4 h-4 text-[#B08D3F]" />
               <span>SMART FLEET MATCHMAKER</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#14120F]">
@@ -216,25 +216,16 @@ export default function VehicleRecommender({
           </div>
         )}
 
-        <div
-          className={
-            isEmbedded
-              ? "grid grid-cols-1 gap-6"
-              : "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-          }
-        >
-          {/* Left Panel: Interactive Controls */}
-          <div
-            className={`${
-              isEmbedded ? "" : "lg:col-span-5"
-            } bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm`}
-          >
+        {/* Full 12-column responsive layout in both standalone and full-width embedded modes */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Panel: Interactive Controls (5 cols) */}
+          <div className="lg:col-span-5 bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm">
             {/* 1. Passengers Stepper + Quick Presets */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                    STEP 01 · PASSENGERS
+                    PASSENGERS
                   </span>
                   <h3 className="font-display text-lg font-bold text-[#14120F] flex items-center gap-2">
                     <Users className="w-4 h-4 text-[#B08D3F]" />
@@ -305,7 +296,7 @@ export default function VehicleRecommender({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                    STEP 02 · LUGGAGE QUANTITY
+                    LUGGAGE QUANTITY
                   </span>
                   <h3 className="font-display text-lg font-bold text-[#14120F] flex items-center gap-2">
                     <Briefcase className="w-4 h-4 text-[#B08D3F]" />
@@ -362,7 +353,7 @@ export default function VehicleRecommender({
             <div className="space-y-3">
               <div>
                 <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                  STEP 03 · LUGGAGE SIZE
+                  LUGGAGE SIZE
                 </span>
                 <h3 className="font-display text-lg font-bold text-[#14120F]">
                   Primary bag size
@@ -406,8 +397,8 @@ export default function VehicleRecommender({
             </div>
           </div>
 
-          {/* Right Panel: Recommendation Output */}
-          <div className={`${isEmbedded ? "" : "lg:col-span-7"} space-y-5`} aria-live="polite">
+          {/* Right Panel: Recommendation Output (7 cols) */}
+          <div className="lg:col-span-7 space-y-5" aria-live="polite">
             {/* Exceptional Case / Roof Carrier Banner */}
             {result.isExceptionalCase && result.exceptionalTitle && (
               <div className="p-4 sm:p-5 bg-[#1C1914] text-[#F6F3EC] border border-[#B08D3F] rounded-xl flex items-start gap-3 shadow-md">
@@ -435,17 +426,17 @@ export default function VehicleRecommender({
               >
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   {/* Vehicle Photo */}
-                  <div className="md:col-span-5 relative aspect-[16/10] md:aspect-auto md:min-h-[250px] bg-[#1C1914] border-b md:border-b-0 md:border-r border-[#383229] overflow-hidden">
+                  <div className="md:col-span-5 relative aspect-[16/10] md:aspect-auto md:min-h-[280px] bg-[#1C1914] border-b md:border-b-0 md:border-r border-[#383229] overflow-hidden">
                     <Image
                       src={activeEval.vehicle.imageSrc}
                       alt={activeEval.vehicle.imageAlt}
                       fill
                       sizes="(max-width: 768px) 100vw, 40vw"
-                      className="object-cover"
+                      className="object-cover object-center"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#14120F]/85 via-transparent to-[#14120F]/30" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#14120F]/75 via-transparent to-[#14120F]/35" />
                     <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#14120F]/90 border border-[#B08D3F] text-[11px] font-mono font-bold text-[#E0C068] uppercase tracking-wider backdrop-blur-sm">
-                      <Sparkles className="w-3 h-3 text-[#C9A227]" />
+                      <Award className="w-3.5 h-3.5 text-[#C9A227]" />
                       <span>
                         {isRecommendedSelected ? "SMART BEST MATCH" : "SELECTED RIDE"}
                       </span>
@@ -454,7 +445,7 @@ export default function VehicleRecommender({
 
                   {/* Match Breakdown */}
                   <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-5">
-                    <div className="space-y-3">
+                    <div className="space-y-3.5">
                       <div>
                         <div className="font-mono text-[11px] text-[#C9A227] uppercase tracking-wider font-semibold">
                           {activeEval.variantLabel}
@@ -476,8 +467,8 @@ export default function VehicleRecommender({
 
                       {/* Utilization Bars */}
                       {!result.isExceptionalCase && (
-                        <div className="grid grid-cols-2 gap-3 pt-1">
-                          <div className="space-y-1">
+                        <div className="grid grid-cols-2 gap-4 pt-1">
+                          <div className="space-y-1.5">
                             <div className="flex items-center justify-between font-mono text-[11px] text-[#F6F3EC]/80">
                               <span>Cabin Seating</span>
                               <span className="text-[#E0C068] font-bold">
@@ -496,7 +487,7 @@ export default function VehicleRecommender({
                             </div>
                           </div>
 
-                          <div className="space-y-1">
+                          <div className="space-y-1.5">
                             <div className="flex items-center justify-between font-mono text-[11px] text-[#F6F3EC]/80">
                               <span>Boot / Cargo</span>
                               <span className="text-[#E0C068] font-bold">
@@ -525,11 +516,11 @@ export default function VehicleRecommender({
                       )}
 
                       {/* Highlights */}
-                      <ul className="space-y-1 pt-1">
+                      <ul className="space-y-1.5 pt-1">
                         {activeEval.vehicle.highlights.map((item) => (
                           <li
                             key={item}
-                            className="flex items-center gap-2 font-body text-xs text-[#F6F3EC]/80"
+                            className="flex items-center gap-2 font-body text-xs text-[#F6F3EC]/85"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#2E6B6B] shrink-0" />
                             <span>{item}</span>
@@ -544,7 +535,7 @@ export default function VehicleRecommender({
                         <button
                           type="button"
                           onClick={handleBookModal}
-                          className="flex-1 h-11 px-4 rounded-lg bg-[#B08D3F] hover:bg-[#E0C068] text-[#14120F] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md whitespace-nowrap"
+                          className="flex-1 h-11 px-4 rounded-lg bg-[#181510] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-2 border-[#B08D3F] hover:border-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md whitespace-nowrap"
                         >
                           <WhatsAppIcon className="w-4 h-4 shrink-0" withOriginalColor />
                           <span>Book Recommended Ride</span>
@@ -553,7 +544,7 @@ export default function VehicleRecommender({
                         <button
                           type="button"
                           onClick={handlePrefillContact}
-                          className="h-11 px-4 rounded-lg bg-[#1C1914] hover:bg-[#23201A] border border-[#B08D3F]/70 hover:border-[#E0C068] text-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                          className="h-11 px-4 rounded-lg bg-[#1C1914] hover:bg-[#23201A] border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC] hover:text-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <span>Enquiry Form</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -564,7 +555,7 @@ export default function VehicleRecommender({
                 </div>
 
                 {!isEmbedded && (
-                  <div className="px-5 sm:px-6 py-3 bg-[#181510] border-t border-[#383229] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-body text-[#F6F3EC]/75">
+                  <div className="px-5 sm:px-6 py-3.5 bg-[#181510] border-t border-[#383229] flex flex-wrap items-center justify-between gap-3 text-xs font-body text-[#F6F3EC]/75">
                     <span className="flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
                       <span>All vehicles include chauffeur, full AC &amp; zero surge pricing.</span>
@@ -572,10 +563,11 @@ export default function VehicleRecommender({
                     <button
                       type="button"
                       onClick={handleGoToTripPlanner}
-                      className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#E0C068] hover:text-white uppercase tracking-wider cursor-pointer"
+                      className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#E0C068] hover:text-white uppercase tracking-wider cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <Compass className="w-3.5 h-3.5" />
-                      <span>Plan Multi-Stop Trip with This Ride ➔</span>
+                      <Compass className="w-3.5 h-3.5 shrink-0" />
+                      <span>Plan Multi-Stop Trip</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </button>
                   </div>
                 )}
@@ -585,7 +577,7 @@ export default function VehicleRecommender({
             {/* Alternatives & Other Fleet Options */}
             {(result.alternatives.length > 0 || !isRecommendedSelected) && (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-xs text-[#1F4C4C] uppercase tracking-wider font-bold">
                     ALTERNATIVE OPTIONS &amp; UPGRADES
                   </span>
@@ -600,7 +592,7 @@ export default function VehicleRecommender({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {result.allEvaluations
                     .filter((ev) => ev.vehicle.id !== activeEval.vehicle.id)
                     .map((ev) => (
@@ -615,7 +607,7 @@ export default function VehicleRecommender({
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <Car className="w-3.5 h-3.5 text-[#1F4C4C]" />
+                              <Car className="w-3.5 h-3.5 text-[#1F4C4C] shrink-0" />
                               <span className="font-display text-base font-bold text-[#14120F]">
                                 {ev.vehicle.name}
                               </span>
@@ -626,7 +618,7 @@ export default function VehicleRecommender({
                           </div>
 
                           <span
-                            className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase ${
+                            className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase shrink-0 ${
                               !ev.fits
                                 ? "bg-stone-200 text-stone-600"
                                 : ev.vehicle.id === result.primary.vehicle.id
@@ -652,7 +644,7 @@ export default function VehicleRecommender({
                           <button
                             type="button"
                             onClick={() => handleChooseVehicle(ev)}
-                            className="w-full py-2 px-3 rounded-lg bg-[#F6F3EC] hover:bg-[#14120F] text-[#14120F] hover:text-[#E0C068] border border-[#DCD4C4] hover:border-[#B08D3F] font-body text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer"
+                            className="w-full py-2.5 px-3 rounded-lg bg-[#F6F3EC] hover:bg-[#14120F] text-[#14120F] hover:text-[#E0C068] border border-[#DCD4C4] hover:border-[#B08D3F] font-body text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer"
                           >
                             Select {ev.vehicle.name}
                           </button>
@@ -668,3 +660,4 @@ export default function VehicleRecommender({
     </div>
   );
 }
+
