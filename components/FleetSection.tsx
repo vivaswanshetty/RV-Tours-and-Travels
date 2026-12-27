@@ -2,7 +2,6 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Users, Briefcase, Wind } from "lucide-react";
 import { FLEET_CATEGORIES, BUSINESS_INFO } from "@/lib/constants";
 import TicketButton from "./TicketButton";
@@ -108,12 +107,6 @@ export default function FleetSection() {
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
-            <Link
-              href="/fleet"
-              className="px-4 py-2.5 bg-[#F6F3EC] hover:bg-[#EFEAE0] text-[#14120F] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-lg font-body text-xs uppercase font-semibold tracking-wide transition-all"
-            >
-              View Full Specs ➔
-            </Link>
             <button
               type="button"
               onClick={() => openTripBookingModal()}

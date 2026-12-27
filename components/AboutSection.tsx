@@ -2,8 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { Award, PhoneCall, Compass, ArrowRight } from "lucide-react";
+import { Award, PhoneCall, Compass } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 import TicketButton from "./TicketButton";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -177,14 +176,6 @@ export default function AboutSection() {
                 <PhoneCall className="w-3.5 h-3.5 text-[#1F4C4C]" />
                 <span>Call: {BUSINESS_INFO.phoneDisplay}</span>
               </a>
-
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 font-body text-xs text-[#1F4C4C] hover:text-[#B08D3F] font-bold uppercase tracking-wide transition-colors ml-auto sm:ml-0"
-              >
-                <span>Read Full Story</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
             </div>
           </div>
         </div>
