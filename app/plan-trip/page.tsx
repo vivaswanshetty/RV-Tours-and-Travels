@@ -65,7 +65,7 @@ export default function PlanTripPage() {
           </nav>
 
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1C1914] border border-[#B08D3F]/50 rounded text-xs font-mono tracking-widest text-[#E0C068] uppercase">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 liquid-glass-pill border-[#B08D3F]/60 rounded-full text-xs font-mono tracking-widest text-[#E0C068] uppercase">
               <Compass className="w-3.5 h-3.5 text-[#C9A227]" />
               <span>INTERACTIVE ITINERARY STUDIO · COASTAL &amp; ALL-KARNATAKA</span>
             </div>
@@ -81,7 +81,7 @@ export default function PlanTripPage() {
             <div className="pt-1 flex flex-wrap items-center gap-3">
               <a
                 href={`tel:${BUSINESS_INFO.phoneClean}`}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.12] text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full liquid-glass-pill text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
               >
                 <Phone className="w-3.5 h-3.5 text-[#C9A227]" />
                 <span>Need route advice? Call {BUSINESS_INFO.phoneDisplay}</span>

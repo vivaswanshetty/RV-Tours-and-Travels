@@ -69,7 +69,7 @@ export default function PackagesPage() {
           </nav>
 
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1C1914] border border-[#B08D3F]/50 rounded text-xs font-mono tracking-widest text-[#E0C068] uppercase">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 liquid-glass-pill border-[#B08D3F]/60 rounded-full text-xs font-mono tracking-widest text-[#E0C068] uppercase">
               <Compass className="w-3.5 h-3.5 text-[#C9A227]" />
               <span>CURATED 2026 ITINERARIES · PRIVATE CHAUFFEUR</span>
             </div>
@@ -85,7 +85,7 @@ export default function PackagesPage() {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
                 href="/plan-trip"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#B08D3F] hover:bg-[#E0C068] text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-colors shadow-md"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-glass-brass text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-all"
               >
                 <span>Plan Your Own Trip ➔</span>
               </Link>
@@ -131,7 +131,7 @@ export default function PackagesPage() {
             {TOUR_PACKAGES.map((pkg, idx) => (
               <div
                 key={pkg.id}
-                className="group relative bg-[#14120F] text-[#F6F3EC] border border-[#383229] hover:border-[#B08D3F] rounded-xl overflow-hidden transition-all duration-300 shadow-xl flex flex-col justify-between"
+                className="group relative liquid-glass-dark text-[#F6F3EC] hover:border-[#B08D3F] rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   {/* Dynamic Visual Landmark Carousel */}

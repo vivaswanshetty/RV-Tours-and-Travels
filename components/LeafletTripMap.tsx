@@ -568,9 +568,9 @@ export default function LeafletTripMap({
   const googleMapsUrl = buildGoogleMapsRouteUrl(stops, isRoundTrip);
 
   return (
-    <div className="relative isolate z-10 bg-[#14120F] text-[#F6F3EC] border-2 border-[#B08D3F]/70 rounded-2xl overflow-hidden shadow-2xl">
+    <div className="relative isolate z-10 liquid-glass-dark text-[#F6F3EC] border-2 border-[#B08D3F]/75 rounded-2xl overflow-hidden">
       {/* Top Interactive Map Controls Bar */}
-      <div className="px-4 sm:px-6 py-3.5 bg-[#181510] border-b border-[#383229] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-3.5 bg-[#14120F]/55 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-[#C9A227]" />
@@ -647,7 +647,7 @@ export default function LeafletTripMap({
 
         {/* Status Indicator Pill (Resolving Click / Routing) */}
         {(isResolvingClick || isFetchingRoute) && (
-          <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full bg-[#14120F]/90 border border-[#B08D3F] text-[11px] font-mono text-[#E0C068] flex items-center gap-2 shadow-lg backdrop-blur-sm">
+          <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-full liquid-glass-pill border-[#B08D3F]/80 text-[11px] font-mono text-[#E0C068] flex items-center gap-2">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C9A227]" />
             <span>
               {isResolvingClick ? "Adding clicked location..." : "Calculating road route..."}
@@ -657,7 +657,7 @@ export default function LeafletTripMap({
       </div>
 
       {/* Bottom Interactive Map Footer & Inspected Stop Bar */}
-      <div className="px-4 sm:px-6 py-3 bg-[#181510] border-t border-[#383229] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-3 bg-[#14120F]/60 backdrop-blur-md border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {inspectedStop?.imageSrc ? (
             <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-[#B08D3F]/60 shrink-0">
@@ -694,7 +694,7 @@ export default function LeafletTripMap({
           )}
 
           {summary.mappedLegCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#14120F] border border-[#383229] text-[#E0C068]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-[#E0C068]">
               <Navigation className="w-3.5 h-3.5 text-[#C9A227]" />
               <span>
                 ~{summary.totalMappedDistanceKm} km · ~{summary.totalDurationLabel}
@@ -706,7 +706,7 @@ export default function LeafletTripMap({
             <button
               type="button"
               onClick={() => onRemoveStop(inspectedStop.uid)}
-              className="p-2 rounded-lg bg-[#14120F] border border-[#383229] hover:border-red-400/60 text-[#F6F3EC]/70 hover:text-red-300 transition-colors cursor-pointer"
+              className="p-2 rounded-lg liquid-glass-pill hover:border-red-400/60 text-[#F6F3EC]/70 hover:text-red-300 transition-colors cursor-pointer"
               title={`Remove ${inspectedStop.shortName}`}
               aria-label={`Remove ${inspectedStop.shortName}`}
             >
@@ -718,7 +718,7 @@ export default function LeafletTripMap({
             href={googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#14120F] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border border-[#B08D3F] font-bold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass-pill hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-[#B08D3F]/75 font-bold transition-colors whitespace-nowrap"
           >
             <span>Open in Google Maps</span>
             <ExternalLink className="w-3.5 h-3.5" />

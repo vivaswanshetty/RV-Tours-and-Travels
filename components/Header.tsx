@@ -20,6 +20,7 @@ import {
 import { BUSINESS_INFO } from "@/lib/constants";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { openTripBookingModal } from "./StickyQuoteTab";
+import LiquidGlass from "./LiquidGlass";
 
 interface NavChildItem {
   label: string;
@@ -172,12 +173,16 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 pointer-events-none px-3 sm:px-6 pt-2.5 sm:pt-3.5">
-      {/* Floating Liquid Glass Dynamic Island */}
-      <div
-        className={`pointer-events-auto max-w-7xl mx-auto rounded-2xl sm:rounded-full transition-all duration-300 ${
-          isScrolled
-            ? "py-2 px-4 sm:px-6 bg-[#0F0D0A]/92 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.18)]"
-            : "py-2.5 px-4 sm:px-6 bg-[#16130F]/88 backdrop-blur-xl backdrop-saturate-150 border border-[#B08D3F]/40 shadow-[0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.12)]"
+      {/* Floating Aceternity Liquid Glass Dynamic Island */}
+      <LiquidGlass
+        radius={999}
+        bevelDepth={14}
+        scale={34}
+        aberration={2}
+        frost={isScrolled ? 22 : 16}
+        tint="obsidian"
+        className={`pointer-events-auto max-w-7xl mx-auto !rounded-2xl sm:!rounded-full transition-all duration-300 ${
+          isScrolled ? "py-2 px-4 sm:px-6" : "py-2.5 px-4 sm:px-6"
         } flex items-center justify-between gap-3 sm:gap-4`}
       >
         {/* Left: Brand Logo & Wordmark */}
@@ -312,7 +317,15 @@ export default function Header() {
                       className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-72 z-50"
                       role="menu"
                     >
-                      <div className="bg-[#14120F]/95 backdrop-blur-2xl border border-[#B08D3F]/50 rounded-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.8)] space-y-1">
+                      <LiquidGlass
+                        radius={18}
+                        bevelDepth={12}
+                        scale={26}
+                        aberration={1.5}
+                        frost={20}
+                        tint="obsidian"
+                        className="p-2 space-y-1"
+                      >
                         {group.children.map((child) => {
                           const childBasePath = child.href.split("#")[0];
                           const isChildActive = pathname === childBasePath;
@@ -343,7 +356,7 @@ export default function Header() {
                             </Link>
                           );
                         })}
-                      </div>
+                      </LiquidGlass>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -356,7 +369,7 @@ export default function Header() {
         <div className="hidden sm:flex items-center gap-2 xl:gap-3 shrink-0">
           <a
             href={`tel:${BUSINESS_INFO.phoneClean}`}
-            className="hidden xl:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs font-body font-medium text-[#F6F3EC] hover:border-[#B08D3F] hover:bg-white/[0.1] hover:text-[#E0C068] transition-all shadow-sm whitespace-nowrap shrink-0 group"
+            className="hidden xl:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass-pill text-xs font-body font-medium text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all whitespace-nowrap shrink-0 group"
             title="Call R Ramesh directly"
           >
             <div className="w-4 h-4 rounded-full bg-[#14120F] border border-[#B08D3F]/60 flex items-center justify-center shrink-0 group-hover:border-[#E0C068]">
@@ -369,7 +382,7 @@ export default function Header() {
 
           <a
             href={`tel:${BUSINESS_INFO.phoneClean}`}
-            className="hidden lg:flex xl:hidden p-2 rounded-full bg-white/[0.06] border border-white/[0.12] text-[#C9A227] hover:border-[#B08D3F] hover:bg-white/[0.1] hover:text-[#E0C068] transition-all shrink-0"
+            className="hidden lg:flex xl:hidden p-2 rounded-full liquid-glass-pill text-[#C9A227] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all shrink-0"
             title={`Call R Ramesh: ${BUSINESS_INFO.phoneDisplay}`}
             aria-label="Call R Ramesh"
           >
@@ -379,7 +392,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => openTripBookingModal()}
-            className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#14120F] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border border-[#B08D3F] hover:border-[#E0C068] hover:shadow-[0_4px_20px_rgba(176,141,63,0.35)] transition-all duration-200 font-body text-xs font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer"
+            className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full liquid-glass-brass hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] hover:border-[#E0C068] transition-all duration-200 font-body text-xs font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer"
           >
             <WhatsAppIcon className="w-4 h-4 shrink-0" withOriginalColor />
             <span>Quick Quote</span>
@@ -390,7 +403,7 @@ export default function Header() {
         <div className="flex items-center gap-2 lg:hidden shrink-0">
           <a
             href={`tel:${BUSINESS_INFO.phoneClean}`}
-            className="p-2 bg-white/[0.06] border border-white/[0.1] rounded-full text-[#C9A227] hover:border-[#B08D3F] transition-colors sm:hidden"
+            className="p-2 liquid-glass-pill rounded-full text-[#C9A227] hover:border-[#B08D3F] transition-colors sm:hidden"
             aria-label="Call R Ramesh"
           >
             <Phone className="w-4 h-4" />
@@ -399,18 +412,25 @@ export default function Header() {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             type="button"
-            className="p-2 bg-white/[0.06] border border-white/[0.1] text-[#F6F3EC] hover:text-[#C9A227] hover:border-[#B08D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B08D3F] rounded-full transition-colors"
+            className="p-2 liquid-glass-pill text-[#F6F3EC] hover:text-[#C9A227] hover:border-[#B08D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B08D3F] rounded-full transition-colors"
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
-      </div>
+      </LiquidGlass>
 
       {/* Mobile Drawer Menu with Nested Accordions */}
       {mobileMenuOpen && (
-        <div className="pointer-events-auto lg:hidden max-w-7xl mx-auto mt-2 bg-[#12100D]/95 backdrop-blur-2xl border border-white/12 rounded-2xl p-4 space-y-3 animate-in slide-in-from-top-3 duration-200 shadow-2xl max-h-[82vh] overflow-y-auto">
+        <LiquidGlass
+          radius={18}
+          bevelDepth={12}
+          scale={28}
+          frost={22}
+          tint="obsidian"
+          className="pointer-events-auto lg:hidden max-w-7xl mx-auto mt-2 p-4 space-y-3 animate-in slide-in-from-top-3 duration-200 max-h-[82vh] overflow-y-auto"
+        >
           <div className="flex flex-col divide-y divide-white/10 font-body text-sm">
             {NAV_GROUPS.map((group) => {
               const isActive = group.matchPaths.includes(pathname);
@@ -502,7 +522,7 @@ export default function Header() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B6B]" />
             <span>{BUSINESS_INFO.proprietor} · Udupi, Karnataka</span>
           </div>
-        </div>
+        </LiquidGlass>
       )}
     </header>
   );

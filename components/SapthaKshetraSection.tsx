@@ -11,9 +11,10 @@ export default function SapthaKshetraSection() {
   return (
     <section
       id="saptha-kshetra"
-      className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative border-b border-[#DCD4C4]"
+      className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative border-b border-[#DCD4C4] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div aria-hidden="true" className="pointer-events-none absolute top-16 right-0 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-wider text-[#1F4C4C]">
@@ -33,7 +34,7 @@ export default function SapthaKshetraSection() {
           {SAPTHA_KSHETRAS.map((kshetra, index) => (
             <div
               key={kshetra.id}
-              className={`bg-[#EFEAE0] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-xl group ${
+              className={`liquid-glass-paper hover:border-[#B08D3F] rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-xl group ${
                 index === 0 ? "sm:col-span-2 lg:col-span-2 xl:col-span-2" : ""
               }`}
             >
@@ -56,7 +57,7 @@ export default function SapthaKshetraSection() {
                     className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                   />
                   {/* Subtle Corner Badge */}
-                  <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#14120F]/85 border border-[#B08D3F]/70 rounded-lg text-xs font-body font-semibold text-[#E0C068] tracking-wide uppercase backdrop-blur-sm">
+                  <div className="absolute top-3 left-3 px-2.5 py-1 liquid-glass-dark rounded-lg text-xs font-body font-semibold text-[#E0C068] tracking-wide uppercase">
                     KSHETRA {kshetra.number}
                   </div>
                 </div>

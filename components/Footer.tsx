@@ -15,8 +15,10 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#14120F] text-[#F6F3EC] relative pt-12 pb-16 border-t-2 border-dashed border-[#B08D3F]/40 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-[#1F4C4C]/12 blur-3xl" />
       {/* Boarding Pass Header Stamp */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 pb-8 border-b border-[#383229]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 pb-8 border-b border-[#383229] relative z-10">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           {/* Brand & Monogram */}
           <div className="flex items-center gap-4">
@@ -41,14 +43,14 @@ export default function Footer() {
 
           {/* Quick Dispatch Badge */}
           <div className="flex items-center gap-3">
-            <div className="px-3.5 py-1.5 bg-[#1C1914] border border-[#383229] rounded-lg font-body text-xs text-[#E0C068] flex items-center gap-2">
+            <div className="px-3.5 py-1.5 liquid-glass-pill rounded-full font-body text-xs text-[#E0C068] flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#2E6B6B]" />
               <span>Udupi, Coastal Karnataka</span>
             </div>
 
             <button
               onClick={scrollToTop}
-              className="p-2.5 bg-[#1C1914] border border-[#383229] rounded-lg text-[#F6F3EC] hover:text-[#C9A227] hover:border-[#B08D3F] transition-colors focus:outline-none"
+              className="p-2.5 liquid-glass-pill rounded-full text-[#F6F3EC] hover:text-[#C9A227] hover:border-[#B08D3F] transition-colors focus:outline-none cursor-pointer"
               aria-label="Scroll back to top"
               title="Return to top"
             >
@@ -59,14 +61,14 @@ export default function Footer() {
       </div>
 
       {/* Main Boarding Pass Columns */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Column 1: Operator Profile */}
           <div className="space-y-3 font-body text-xs">
             <div className="text-[#B08D3F] uppercase tracking-wider font-semibold">
               ABOUT THE OPERATOR
             </div>
-            <div className="p-3 bg-[#1C1914] border border-[#383229]/80 rounded-lg space-y-1">
+            <div className="p-3.5 liquid-glass-dark rounded-xl space-y-1">
               <div className="text-[11px] text-[#F6F3EC]/60">PROPRIETOR</div>
               <div className="text-sm font-bold text-[#F6F3EC] font-display">{BUSINESS_INFO.proprietor}</div>
               <div className="text-xs text-[#C9A227]">Chauffeur &amp; Tour Management</div>

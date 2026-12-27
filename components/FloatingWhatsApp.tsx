@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { openTripBookingModal } from "./StickyQuoteTab";
+import LiquidGlass from "./LiquidGlass";
 
 export default function FloatingWhatsApp() {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,7 +15,14 @@ export default function FloatingWhatsApp() {
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 print:hidden">
       {/* Floating Prompt Tooltip / Quick Dialog */}
       {isOpen && (
-        <div className="bg-[#14120F] text-[#F6F3EC] border border-[#B08D3F] rounded-lg p-4 shadow-2xl w-72 sm:w-80 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <LiquidGlass
+          radius={16}
+          bevelDepth={12}
+          scale={28}
+          frost={18}
+          tint="obsidian"
+          className="text-[#F6F3EC] p-4 w-72 sm:w-80 animate-in fade-in slide-in-from-bottom-3 duration-200"
+        >
           <div className="flex items-center justify-between pb-3 border-b border-[#383229] mb-3">
             <div className="flex items-center gap-2">
               <div className="relative h-8 aspect-[1024/682] rounded-md overflow-hidden bg-[#FAF7EF] border border-[#B08D3F] p-0.5 shadow-sm shrink-0">
@@ -73,7 +81,7 @@ export default function FloatingWhatsApp() {
               Or direct WhatsApp chat without form ➔
             </a>
           </div>
-        </div>
+        </LiquidGlass>
       )}
 
       {/* Main Floating Bubble Button */}
@@ -81,7 +89,7 @@ export default function FloatingWhatsApp() {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="relative w-14 h-14 bg-[#14120F] text-[#C9A227] border-2 border-[#B08D3F] rounded-full flex items-center justify-center shadow-[0_4px_25px_rgba(0,0,0,0.5)] hover:scale-105 hover:border-[#E0C068] active:scale-95 transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B08D3F]/50 cursor-pointer"
+          className="relative w-14 h-14 liquid-glass-dark text-[#C9A227] !border-2 !border-[#B08D3F] rounded-full flex items-center justify-center hover:scale-105 hover:!border-[#E0C068] active:scale-95 transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B08D3F]/50 cursor-pointer"
           aria-label="Contact R Ramesh on WhatsApp"
           title="Contact R Ramesh on WhatsApp"
         >

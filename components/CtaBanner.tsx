@@ -9,13 +9,14 @@ import { openTripBookingModal } from "./StickyQuoteTab";
 
 export default function CtaBanner() {
   return (
-    <section className="py-16 sm:py-20 bg-[#F6F3EC] relative border-b border-[#DCD4C4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section className="py-16 sm:py-20 bg-[#F6F3EC] relative overflow-hidden border-b border-[#DCD4C4]">
+      <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/3 -translate-y-1/2 w-[30rem] h-72 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
         {/* Interactive Trip Tools Gateway Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Link
             href="/fleet#find-your-ride"
-            className="group bg-[#14120F] text-[#F6F3EC] border border-[#383229] hover:border-[#B08D3F] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-4 transition-all duration-300 shadow-lg hover:-translate-y-0.5"
+            className="group liquid-glass-dark text-[#F6F3EC] hover:border-[#B08D3F] rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-0.5"
           >
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#E0C068]">
@@ -37,7 +38,7 @@ export default function CtaBanner() {
 
           <Link
             href="/plan-trip"
-            className="group bg-[#14120F] text-[#F6F3EC] border border-[#383229] hover:border-[#B08D3F] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-4 transition-all duration-300 shadow-lg hover:-translate-y-0.5"
+            className="group liquid-glass-dark text-[#F6F3EC] hover:border-[#B08D3F] rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-0.5"
           >
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#E0C068]">
@@ -58,7 +59,7 @@ export default function CtaBanner() {
           </Link>
         </div>
 
-        <div className="relative bg-[#EFEAE0] text-[#14120F] border-2 border-[#B08D3F] rounded-xl p-6 sm:p-12 shadow-md overflow-hidden">
+        <div className="relative liquid-glass-paper text-[#14120F] border-[#B08D3F]/55 rounded-2xl p-6 sm:p-12 overflow-hidden">
           {/* Background Grid & Vignette */}
           <div className="absolute inset-0 bg-route-dots opacity-5 pointer-events-none" />
 

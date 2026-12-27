@@ -197,10 +197,16 @@ export default function VehicleRecommender({
       className={
         isEmbedded
           ? "space-y-6"
-          : "py-16 sm:py-20 bg-[#F6F3EC] text-[#14120F] border-b border-[#DCD4C4]"
+          : "py-16 sm:py-20 bg-[#F6F3EC] text-[#14120F] relative overflow-hidden border-b border-[#DCD4C4]"
       }
     >
-      <div className={isEmbedded ? "" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"}>
+      {!isEmbedded && (
+        <>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/5 w-80 h-80 rounded-full bg-[#1F4C4C]/10 blur-3xl" />
+        </>
+      )}
+      <div className={isEmbedded ? "" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"}>
         {!isEmbedded && (
           <div className="max-w-3xl mb-10 sm:mb-12 space-y-3">
             <div className="inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-wider text-[#1F4C4C]">
@@ -219,7 +225,7 @@ export default function VehicleRecommender({
         {/* Full 12-column responsive layout in both standalone and full-width embedded modes */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Panel: Interactive Controls (5 cols) */}
-          <div className="lg:col-span-5 bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm">
+          <div className="lg:col-span-5 liquid-glass-paper rounded-2xl p-5 sm:p-6 space-y-6">
             {/* 1. Passengers Stepper + Quick Presets */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
@@ -401,7 +407,7 @@ export default function VehicleRecommender({
           <div className="lg:col-span-7 space-y-5" aria-live="polite">
             {/* Exceptional Case / Roof Carrier Banner */}
             {result.isExceptionalCase && result.exceptionalTitle && (
-              <div className="p-4 sm:p-5 bg-[#1C1914] text-[#F6F3EC] border border-[#B08D3F] rounded-xl flex items-start gap-3 shadow-md">
+              <div className="p-4 sm:p-5 liquid-glass-dark text-[#F6F3EC] border-[#B08D3F]/75 rounded-2xl flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-[#E0C068] shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-display text-base font-bold text-[#E0C068]">
@@ -422,13 +428,13 @@ export default function VehicleRecommender({
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
-                className="bg-[#14120F] text-[#F6F3EC] border-2 border-[#B08D3F] rounded-2xl overflow-hidden shadow-xl"
+                className="liquid-glass-dark text-[#F6F3EC] border-2 border-[#B08D3F]/80 rounded-2xl overflow-hidden"
               >
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   {/* Vehicle Photo Stage (Full 16:9 Uncropped View) */}
-                  <div className="md:col-span-6 bg-[#0D0B09] border-b md:border-b-0 md:border-r border-[#383229] flex flex-col justify-between p-3 sm:p-4">
+                  <div className="md:col-span-6 bg-[#0D0B09]/95 border-b md:border-b-0 md:border-r border-[#383229]/80 flex flex-col justify-between p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-2 pb-2">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#14120F] border border-[#B08D3F] text-[11px] font-mono font-bold text-[#E0C068] uppercase tracking-wider">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-[11px] font-mono font-bold text-[#E0C068] uppercase tracking-wider">
                         <Award className="w-3.5 h-3.5 text-[#C9A227]" />
                         <span>
                           {isRecommendedSelected ? "SMART BEST MATCH" : "SELECTED RIDE"}
@@ -605,10 +611,10 @@ export default function VehicleRecommender({
                     .map((ev) => (
                       <div
                         key={ev.vehicle.id}
-                        className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
+                        className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
                           ev.fits
-                            ? "bg-[#EFEAE0] border-[#DCD4C4] hover:border-[#B08D3F]"
-                            : "bg-[#EFEAE0]/55 border-[#DCD4C4]/70 opacity-75"
+                            ? "liquid-glass-paper hover:border-[#B08D3F]"
+                            : "liquid-glass-paper opacity-75"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">

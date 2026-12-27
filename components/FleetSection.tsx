@@ -31,7 +31,7 @@ export default function FleetSection() {
           {FLEET_CATEGORIES.map((vehicle) => (
             <div
               key={vehicle.id}
-              className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-[#B08D3F] hover:shadow-xl group"
+              className="liquid-glass-paper rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-[#B08D3F] hover:shadow-xl group"
             >
               {/* Card Top: Large Photographic View */}
               <div>
@@ -44,7 +44,7 @@ export default function FleetSection() {
                     className="object-contain p-1 group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                   />
                   {/* Segment Badge */}
-                  <div className="absolute top-3 right-3 bg-[#14120F]/85 border border-[#B08D3F]/60 px-2.5 py-1 rounded text-xs font-body text-[#E0C068] tracking-wide uppercase backdrop-blur-sm flex items-center gap-1.5 shadow-md font-semibold">
+                  <div className="absolute top-3 right-3 liquid-glass-dark border-[#B08D3F]/55 px-2.5 py-1 rounded-full text-xs font-body text-[#E0C068] tracking-wide uppercase flex items-center gap-1.5 font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B6B]" />
                     <span>{vehicle.placeholderLabel}</span>
                   </div>
@@ -97,7 +97,7 @@ export default function FleetSection() {
         </div>
 
         {/* Fleet Consultation Strip */}
-        <div className="mt-12 p-6 sm:p-8 bg-[#EFEAE0] border border-[#DCD4C4] rounded-xl flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left shadow-sm">
+        <div className="mt-12 p-6 sm:p-8 liquid-glass-paper rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
           <div>
             <h4 className="font-display text-lg sm:text-xl font-bold text-[#14120F]">
               Need a vehicle not listed here or special group requirements?

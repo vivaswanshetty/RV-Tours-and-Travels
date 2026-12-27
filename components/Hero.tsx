@@ -8,6 +8,7 @@ import { Phone, ArrowRight, Compass, ShieldCheck, MapPin, Radio, Plane, Clock, A
 import { BUSINESS_INFO } from "@/lib/constants";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { openTripBookingModal } from "./StickyQuoteTab";
+import LiquidGlass from "./LiquidGlass";
 
 export default function Hero() {
   const trustStats = [
@@ -50,10 +51,18 @@ export default function Hero() {
         </div>
 
         {/* Location & Availability Badge */}
-        <div className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2 bg-[#181510]/95 border border-[#B08D3F]/50 rounded-full text-xs sm:text-sm font-body font-medium text-[#F6F3EC] shadow-lg backdrop-blur-md">
+        <LiquidGlass
+          radius={999}
+          bevelDepth={10}
+          scale={24}
+          aberration={1.5}
+          frost={14}
+          tint="obsidian"
+          className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2 text-xs sm:text-sm font-body font-medium text-[#F6F3EC]"
+        >
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <span>Based in Udupi &amp; Manipal · Available 24/7 Private Cab Service</span>
-        </div>
+        </LiquidGlass>
 
         {/* Hero Typography */}
         <div className="space-y-4 max-w-4xl mx-auto">
@@ -82,7 +91,7 @@ export default function Hero() {
 
           <a
             href={`tel:${BUSINESS_INFO.phoneClean}`}
-            className="inline-flex items-center justify-center gap-3 h-14 px-7 rounded-xl bg-[#1C1914]/90 hover:bg-[#252019] border-2 border-[#B08D3F]/70 hover:border-[#E0C068] text-sm sm:text-base font-body font-bold text-[#F6F3EC] hover:text-[#E0C068] transition-all shadow-xl whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-3 h-14 px-7 rounded-xl liquid-glass-dark hover:border-[#E0C068] text-sm sm:text-base font-body font-bold text-[#F6F3EC] hover:text-[#E0C068] transition-all whitespace-nowrap"
           >
             <Phone className="w-5 h-5 text-[#C9A227] shrink-0" />
             <span>Call: {BUSINESS_INFO.phoneDisplay}</span>
@@ -93,7 +102,7 @@ export default function Hero() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/plan-trip"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-[#B08D3F]/20 border border-[#B08D3F]/50 hover:border-[#E0C068] text-xs sm:text-sm font-body font-semibold text-[#E0C068] hover:text-white transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl liquid-glass-brass text-xs sm:text-sm font-body font-semibold text-[#E0C068] hover:text-white transition-all"
           >
             <Route className="w-4 h-4 text-[#C9A227]" />
             <span>Plan Your Own Trip (Interactive Map)</span>
@@ -102,7 +111,7 @@ export default function Hero() {
 
           <Link
             href="/fleet#find-your-ride"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-[#B08D3F]/20 border border-white/15 hover:border-[#E0C068] text-xs sm:text-sm font-body font-semibold text-[#F6F3EC] hover:text-[#E0C068] transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl liquid-glass-pill hover:border-[#E0C068] text-xs sm:text-sm font-body font-semibold text-[#F6F3EC] hover:text-[#E0C068] transition-all"
           >
             <Car className="w-4 h-4 text-[#C9A227]" />
             <span>Find Your Perfect Ride</span>
@@ -119,7 +128,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => openTripBookingModal({ destination: "Mangalore Airport (IXE)", interest: "Airport Drop / Pickup" })}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C1914]/90 hover:bg-[#B08D3F]/20 border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all shadow-sm hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
             >
               <Plane className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
               <span>Mangalore Airport (IXE)</span>
@@ -127,7 +136,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => openTripBookingModal({ destination: "Karnataka Temple Circuit", interest: "Karnataka Temple Circuit" })}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C1914]/90 hover:bg-[#B08D3F]/20 border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all shadow-sm hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
             >
               <Compass className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
               <span>Saptha Kshetra Temple Tour</span>
@@ -135,7 +144,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => openTripBookingModal({ destination: "Outstation Karnataka Road Trip", interest: "Custom Outstation Road Trip" })}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C1914]/90 hover:bg-[#B08D3F]/20 border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all shadow-sm hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
             >
               <Car className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
               <span>All-Karnataka Outstation</span>
@@ -161,7 +170,7 @@ export default function Hero() {
                 y: -3,
                 transition: { duration: 0.15 },
               }}
-              className="group relative p-3.5 sm:p-5 rounded-xl bg-white/[0.02] hover:bg-[#B08D3F]/[0.08] border border-white/[0.08] hover:border-[#B08D3F]/70 backdrop-blur-md shadow-sm hover:shadow-[0_10px_25px_rgba(176,141,63,0.18)] transition-all duration-200 cursor-default overflow-hidden space-y-1"
+              className="group relative p-3.5 sm:p-5 rounded-xl liquid-glass-dark hover:border-[#B08D3F]/70 transition-all duration-200 cursor-default overflow-hidden space-y-1"
             >
               {/* Subtle ambient golden gradient highlight on hover */}
               <div className="absolute inset-0 bg-gradient-to-b from-[#B08D3F]/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />

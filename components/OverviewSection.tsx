@@ -14,8 +14,10 @@ export default function OverviewSection() {
   };
 
   return (
-    <section id="trust" className="py-16 sm:py-24 bg-[#F6F3EC] text-[#14120F] relative border-b border-[#DCD4C4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="trust" className="py-16 sm:py-24 bg-[#F6F3EC] text-[#14120F] relative overflow-hidden border-b border-[#DCD4C4]">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/5 w-80 h-80 rounded-full bg-[#1F4C4C]/10 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-wider text-[#1F4C4C]">
@@ -35,7 +37,7 @@ export default function OverviewSection() {
           {TRUST_POINTS.map((point, index) => (
             <div
               key={index}
-              className="group relative bg-[#EFEAE0] border border-[#DCD4C4] rounded-lg p-6 flex flex-col justify-between transition-all duration-300 hover:border-[#B08D3F] hover:shadow-md hover:-translate-y-1"
+              className="group relative liquid-glass-paper rounded-xl p-6 flex flex-col justify-between transition-all duration-300 hover:border-[#B08D3F] hover:shadow-md hover:-translate-y-1"
             >
               {/* Top Accent & Index Tag */}
               <div className="flex items-center justify-between mb-4">
@@ -61,7 +63,7 @@ export default function OverviewSection() {
         </div>
 
         {/* Quick Operational Commitments Banner */}
-        <div className="mt-12 p-4 sm:p-8 bg-[#EFEAE0] text-[#14120F] rounded-lg border border-[#DCD4C4] flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm">
+        <div className="mt-12 p-4 sm:p-8 liquid-glass-paper text-[#14120F] rounded-xl flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center lg:text-left">
             <div className="font-body text-xs text-[#1F4C4C] uppercase tracking-wider font-semibold">
               OUR COMMITMENT TO EVERY PASSENGER

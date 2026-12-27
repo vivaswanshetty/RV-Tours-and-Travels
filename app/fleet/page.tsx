@@ -67,7 +67,7 @@ export default function FleetPage() {
           </nav>
 
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1C1914] border border-[#B08D3F]/50 rounded text-xs font-mono tracking-widest text-[#E0C068] uppercase">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 liquid-glass-pill border-[#B08D3F]/60 rounded-full text-xs font-mono tracking-widest text-[#E0C068] uppercase">
               <ShieldCheck className="w-3.5 h-3.5 text-[#C9A227]" />
               <span>VEHICLE INVENTORY · SANITIZED &amp; CLIMATE-CONTROLLED</span>
             </div>
@@ -83,7 +83,7 @@ export default function FleetPage() {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <a
                 href="#find-your-ride"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#B08D3F] hover:bg-[#E0C068] text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-colors shadow-md"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-glass-brass text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-all"
               >
                 <span>Find Your Perfect Ride ↓</span>
               </a>
@@ -98,7 +98,7 @@ export default function FleetPage() {
 
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.12] text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full liquid-glass-pill text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
               >
                 <span>Trip Enquiry Form ➔</span>
               </Link>
@@ -126,8 +126,8 @@ export default function FleetPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-6 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-[#14120F] border border-[#B08D3F] flex items-center justify-center text-[#C9A227]">
+            <div className="p-6 liquid-glass-paper rounded-2xl space-y-3">
+              <div className="w-10 h-10 rounded-xl liquid-glass-dark border-[#B08D3F]/70 flex items-center justify-center text-[#C9A227]">
                 <Wind className="w-5 h-5" />
               </div>
               <h3 className="font-display text-xl font-bold">Sanitized AC Cabins</h3>
@@ -136,8 +136,8 @@ export default function FleetPage() {
               </p>
             </div>
 
-            <div className="p-6 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-[#14120F] border border-[#B08D3F] flex items-center justify-center text-[#C9A227]">
+            <div className="p-6 liquid-glass-paper rounded-2xl space-y-3">
+              <div className="w-10 h-10 rounded-xl liquid-glass-dark border-[#B08D3F]/70 flex items-center justify-center text-[#C9A227]">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="font-display text-xl font-bold">Highway &amp; Ghat Safety</h3>
@@ -146,8 +146,8 @@ export default function FleetPage() {
               </p>
             </div>
 
-            <div className="p-6 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-[#14120F] border border-[#B08D3F] flex items-center justify-center text-[#C9A227]">
+            <div className="p-6 liquid-glass-paper rounded-2xl space-y-3">
+              <div className="w-10 h-10 rounded-xl liquid-glass-dark border-[#B08D3F]/70 flex items-center justify-center text-[#C9A227]">
                 <Briefcase className="w-5 h-5" />
               </div>
               <h3 className="font-display text-xl font-bold">Luggage Handling Care</h3>

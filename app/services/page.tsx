@@ -73,7 +73,7 @@ export default function ServicesPage() {
           </nav>
 
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1C1914] border border-[#B08D3F]/50 rounded text-xs font-mono tracking-widest text-[#E0C068] uppercase">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 liquid-glass-pill border-[#B08D3F]/60 rounded-full text-xs font-mono tracking-widest text-[#E0C068] uppercase">
               <Navigation className="w-3.5 h-3.5 text-[#C9A227]" />
               <span>CHAUFFEUR SERVICES · COASTAL KARNATAKA</span>
             </div>
@@ -97,7 +97,7 @@ export default function ServicesPage() {
 
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.12] text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full liquid-glass-pill text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
               >
                 <span>Trip Enquiry Form ➔</span>
               </Link>
@@ -107,13 +107,15 @@ export default function ServicesPage() {
       </section>
 
       {/* Detailed Services Grid */}
-      <section className="py-20 sm:py-24 bg-[#F6F3EC] text-[#14120F]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <section className="py-20 sm:py-24 bg-[#F6F3EC] text-[#14120F] relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute top-20 right-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-32 left-1/4 w-96 h-96 rounded-full bg-[#1F4C4C]/10 blur-3xl" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 relative z-10">
           {SERVICES.map((service, index) => (
             <div
               key={service.id}
               id={service.id}
-              className="bg-white border border-[#DCD4C4] hover:border-[#B08D3F] rounded-2xl p-6 sm:p-10 shadow-sm transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+              className="liquid-glass-paper hover:border-[#B08D3F] rounded-2xl p-6 sm:p-10 transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
             >
               {/* Left Column (8 cols) */}
               <div className="lg:col-span-8 space-y-6">
@@ -155,7 +157,7 @@ export default function ServicesPage() {
               </div>
 
               {/* Right Column: Quick Booking Card (4 cols) */}
-              <div className="lg:col-span-4 p-6 bg-[#14120F] text-[#F6F3EC] border border-[#383229] rounded-xl space-y-4 shadow-xl">
+              <div className="lg:col-span-4 p-6 liquid-glass-dark text-[#F6F3EC] rounded-2xl space-y-4">
                 <span className="font-mono text-[10px] text-[#E0C068] uppercase tracking-widest font-bold block">
                   INSTANT ROUTE DISPATCH
                 </span>

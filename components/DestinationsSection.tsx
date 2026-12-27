@@ -16,7 +16,11 @@ export default function DestinationsSection() {
       id="destinations"
       className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative border-b border-[#DCD4C4] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Subtle Ambient Light Orbs for Liquid Glass Refraction */}
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-[#1F4C4C]/10 blur-3xl" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -41,7 +45,7 @@ export default function DestinationsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Featured Destination: Udupi & Coastal Karnataka (6 cols) */}
           <div className="lg:col-span-6 flex flex-col">
-            <div className="relative bg-[#EFEAE0] text-[#14120F] border border-[#DCD4C4] rounded-xl overflow-hidden shadow-lg flex-1 flex flex-col justify-between group transition-all duration-300 hover:border-[#B08D3F]">
+            <div className="relative liquid-glass-paper text-[#14120F] rounded-xl overflow-hidden flex-1 flex flex-col justify-between group transition-all duration-300 hover:border-[#B08D3F]">
               {/* Card Top: Dynamic Landmark Carousel */}
               <div>
                 <DestinationImageCarousel
@@ -91,7 +95,7 @@ export default function DestinationsSection() {
               return (
                 <div
                   key={dest.id}
-                  className="relative bg-[#EFEAE0] text-[#14120F] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl overflow-hidden shadow-sm group transition-all duration-300 flex flex-col sm:flex-row"
+                  className="relative liquid-glass-paper text-[#14120F] hover:border-[#B08D3F] rounded-xl overflow-hidden group transition-all duration-300 flex flex-col sm:flex-row"
                 >
                   {/* Left: Image section */}
                   <DestinationImageCarousel

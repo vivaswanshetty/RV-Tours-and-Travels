@@ -99,7 +99,7 @@ export default function FaqPage() {
           </nav>
 
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1C1914] border border-[#B08D3F]/50 rounded text-xs font-mono tracking-widest text-[#E0C068] uppercase">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 liquid-glass-pill border-[#B08D3F]/60 rounded-full text-xs font-mono tracking-widest text-[#E0C068] uppercase">
               <HelpCircle className="w-3.5 h-3.5 text-[#C9A227]" />
               <span>HELPFUL CUSTOMER ADVISORY · TRANSPARENT TRAVEL</span>
             </div>
@@ -121,7 +121,7 @@ export default function FaqPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search questions (e.g. airport, Innova, Kollur, booking, pricing)..."
-                  className="w-full pl-11 pr-4 py-3.5 bg-[#1C1914] border border-[#383229] hover:border-[#B08D3F]/80 focus:border-[#B08D3F] focus:outline-none rounded-xl text-sm text-[#F6F3EC] font-mono placeholder:text-[#F6F3EC]/40 transition-colors shadow-inner"
+                  className="w-full pl-11 pr-4 py-3.5 liquid-glass-dark hover:border-[#B08D3F]/80 focus:border-[#B08D3F] focus:outline-none rounded-2xl text-sm text-[#F6F3EC] font-mono placeholder:text-[#F6F3EC]/45 transition-colors"
                 />
                 {searchQuery && (
                   <button
@@ -170,7 +170,7 @@ export default function FaqPage() {
             {/* Left Column: Accordion List (8 cols) */}
             <div className="lg:col-span-8 space-y-4">
               {filteredFaqs.length === 0 ? (
-                <div className="p-8 bg-white border border-[#DCD4C4] rounded-xl text-center space-y-3 font-mono text-sm text-[#14120F]/70">
+                <div className="p-8 liquid-glass-paper rounded-2xl text-center space-y-3 font-mono text-sm text-[#14120F]/70">
                   <p>No questions matched your search query "{searchQuery}".</p>
                   <button
                     type="button"
@@ -189,7 +189,7 @@ export default function FaqPage() {
                   return (
                     <div
                       key={idx}
-                      className="bg-white border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl overflow-hidden transition-all duration-200 shadow-sm"
+                      className="liquid-glass-paper hover:border-[#B08D3F] rounded-2xl overflow-hidden transition-all duration-200"
                     >
                       <button
                         type="button"
@@ -218,7 +218,7 @@ export default function FaqPage() {
 
             {/* Right Column: Direct Help & Dispatch Card (4 cols) */}
             <div className="lg:col-span-4 space-y-6">
-              <div className="p-6 bg-[#14120F] text-[#F6F3EC] border border-[#B08D3F] rounded-xl space-y-5 shadow-xl">
+              <div className="p-6 liquid-glass-dark text-[#F6F3EC] border-[#B08D3F]/80 rounded-2xl space-y-5">
                 <div className="flex items-center gap-2.5 font-mono text-xs text-[#E0C068] uppercase tracking-widest font-bold">
                   <MessageSquare className="w-4 h-4 text-[#C9A227]" />
                   <span>HAVE A SPECIFIC ROUTE QUERY?</span>
@@ -244,7 +244,7 @@ export default function FaqPage() {
 
                   <a
                     href={`tel:${BUSINESS_INFO.phoneClean}`}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-white/[0.06] border border-white/[0.12] text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full liquid-glass-pill text-xs font-mono text-[#F6F3EC] hover:border-[#B08D3F] hover:text-[#E0C068] transition-all"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#C9A227]" />
                     <span>Call Helpline: {BUSINESS_INFO.phoneDisplay}</span>
@@ -253,7 +253,7 @@ export default function FaqPage() {
               </div>
 
               {/* Quick Links Card */}
-              <div className="p-6 bg-white border border-[#DCD4C4] rounded-xl space-y-3">
+              <div className="p-6 liquid-glass-paper rounded-2xl space-y-3">
                 <span className="font-mono text-xs text-[#1F4C4C] uppercase tracking-widest font-bold block">
                   EXPLORE SERVICES &amp; PACKAGES
                 </span>

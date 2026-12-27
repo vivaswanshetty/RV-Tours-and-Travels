@@ -10,12 +10,14 @@ import { openTripBookingModal } from "./StickyQuoteTab";
 
 export default function AboutSection() {
   return (
-    <section id="about" className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative border-b border-[#DCD4C4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="about" className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative overflow-hidden border-b border-[#DCD4C4]">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-[#1F4C4C]/10 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Column: Chauffeur Profile Card (5 cols) */}
           <div className="lg:col-span-5 max-w-md mx-auto lg:max-w-none w-full">
-            <div className="relative bg-[#EFEAE0] border-2 border-[#DCD4C4] rounded-2xl p-5 sm:p-6 shadow-md hover:border-[#B08D3F] transition-all group">
+            <div className="relative liquid-glass-paper border-2 border-[#DCD4C4]/80 rounded-2xl p-5 sm:p-6 hover:border-[#B08D3F] transition-all group">
               {/* Brass Corner Accents */}
               <div className="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#B08D3F] pointer-events-none" />
               <div className="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#B08D3F] pointer-events-none" />
@@ -134,7 +136,7 @@ export default function AboutSection() {
 
             {/* 3 Ticket-Stub Trust / Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-              <div className="relative bg-[#EFEAE0] border border-[#DCD4C4] rounded-lg p-4 transition-all hover:border-[#B08D3F] group shadow-sm">
+              <div className="relative liquid-glass-paper rounded-xl p-4 transition-all hover:border-[#B08D3F] group">
                 <div className="flex items-center gap-2 mb-1.5">
                   <Award className="w-4 h-4 text-[#1F4C4C]" />
                   <span className="font-display text-base sm:text-lg font-bold text-[#14120F]">15+ Years</span>
@@ -142,7 +144,7 @@ export default function AboutSection() {
                 <p className="font-body text-xs text-[#14120F]/75">Chauffeur Experience</p>
               </div>
 
-              <div className="relative bg-[#EFEAE0] border border-[#DCD4C4] rounded-lg p-4 transition-all hover:border-[#B08D3F] group shadow-sm">
+              <div className="relative liquid-glass-paper rounded-xl p-4 transition-all hover:border-[#B08D3F] group">
                 <div className="flex items-center gap-2 mb-1.5">
                   <PhoneCall className="w-4 h-4 text-[#1F4C4C]" />
                   <span className="font-display text-base sm:text-lg font-bold text-[#14120F]">Direct Contact</span>
@@ -150,7 +152,7 @@ export default function AboutSection() {
                 <p className="font-body text-xs text-[#14120F]/75">Speak With the Owner</p>
               </div>
 
-              <div className="relative bg-[#EFEAE0] border border-[#DCD4C4] rounded-lg p-4 transition-all hover:border-[#B08D3F] group shadow-sm">
+              <div className="relative liquid-glass-paper rounded-xl p-4 transition-all hover:border-[#B08D3F] group">
                 <div className="flex items-center gap-2 mb-1.5">
                   <Compass className="w-4 h-4 text-[#1F4C4C]" />
                   <span className="font-display text-base sm:text-lg font-bold text-[#14120F]">Route Knowhow</span>
@@ -172,7 +174,7 @@ export default function AboutSection() {
 
               <a
                 href={`tel:${BUSINESS_INFO.phoneClean}`}
-                className="inline-flex items-center gap-2 px-4 py-3 bg-[#EFEAE0] hover:bg-[#E5DFD1] text-[#14120F] hover:text-[#B08D3F] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-lg font-body text-xs font-bold uppercase tracking-wide transition-all shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-3 liquid-glass-paper hover:bg-[#E5DFD1]/85 text-[#14120F] hover:text-[#B08D3F] hover:border-[#B08D3F] rounded-xl font-body text-xs font-bold uppercase tracking-wide transition-all"
               >
                 <PhoneCall className="w-3.5 h-3.5 text-[#1F4C4C]" />
                 <span>Call: {BUSINESS_INFO.phoneDisplay}</span>

@@ -70,7 +70,7 @@ export default function SeoContentSection() {
             </p>
           </div>
 
-          <div className="lg:col-span-4 p-6 bg-[#1C1914] border border-[#B08D3F]/60 rounded-xl space-y-4 shadow-xl">
+          <div className="lg:col-span-4 p-6 liquid-glass-dark border-[#B08D3F]/65 rounded-2xl space-y-4">
             <span className="font-body text-xs text-[#C9A227] uppercase tracking-wider font-semibold block">
               DIRECT CONTACT &amp; ENQUIRIES
             </span>
@@ -101,7 +101,7 @@ export default function SeoContentSection() {
         </div>
 
         {/* Content Block 2: Karnataka Tour Packages */}
-        <div className="p-8 sm:p-10 bg-[#1C1914] border border-[#383229] rounded-2xl mb-16 space-y-6">
+        <div className="p-8 sm:p-10 liquid-glass-dark rounded-2xl mb-16 space-y-6">
           <div className="border-b border-[#383229] pb-4">
             <span className="font-body text-xs text-[#C9A227] uppercase tracking-wider font-semibold block">
               CURATED ITINERARIES
@@ -189,7 +189,7 @@ export default function SeoContentSection() {
 
         {/* Content Block 4: Fleet Overview */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
-          <div className="p-6 bg-[#1C1914] border border-[#383229] rounded-xl space-y-3">
+          <div className="p-6 liquid-glass-dark rounded-2xl space-y-3">
             <Car className="w-6 h-6 text-[#C9A227]" />
             <h4 className="font-display text-lg font-bold text-[#F6F3EC]">
               Comfort Sedan Class
@@ -199,7 +199,7 @@ export default function SeoContentSection() {
             </p>
           </div>
 
-          <div className="p-6 bg-[#1C1914] border border-[#383229] rounded-xl space-y-3">
+          <div className="p-6 liquid-glass-dark rounded-2xl space-y-3">
             <ShieldCheck className="w-6 h-6 text-[#C9A227]" />
             <h4 className="font-display text-lg font-bold text-[#F6F3EC]">
               Executive SUV / MUV Class
@@ -209,7 +209,7 @@ export default function SeoContentSection() {
             </p>
           </div>
 
-          <div className="p-6 bg-[#1C1914] border border-[#383229] rounded-xl space-y-3">
+          <div className="p-6 liquid-glass-dark rounded-2xl space-y-3">
             <Clock className="w-6 h-6 text-[#C9A227]" />
             <h4 className="font-display text-lg font-bold text-[#F6F3EC]">
               Luxury Tempo Traveller
@@ -221,7 +221,7 @@ export default function SeoContentSection() {
         </div>
 
         {/* Content Block 5: Relevant Local FAQs */}
-        <div className="p-8 sm:p-10 bg-[#1C1914] border border-[#383229] rounded-2xl space-y-6">
+        <div className="p-8 sm:p-10 liquid-glass-dark rounded-2xl space-y-6">
           <div className="border-b border-[#383229] pb-4">
             <span className="font-body text-xs text-[#C9A227] uppercase tracking-wider font-semibold block">
               KNOWLEDGE BASE

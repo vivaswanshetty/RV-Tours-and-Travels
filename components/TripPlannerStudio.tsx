@@ -330,7 +330,7 @@ function PlaceSearchCombobox({
         <div
           id={listboxId}
           role="listbox"
-          className="absolute left-0 right-0 z-[500] mt-1.5 bg-[#F6F3EC] border-2 border-[#B08D3F] rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto"
+          className="absolute left-0 right-0 z-[500] mt-1.5 bg-[#F6F3EC]/95 backdrop-blur-xl border-2 border-[#B08D3F]/85 rounded-2xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto"
         >
           <div className="px-3.5 py-2 bg-[#EFEAE0] border-b border-[#DCD4C4] flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4C4C]">
             <span>
@@ -819,7 +819,7 @@ export default function TripPlannerStudio() {
       <section className="py-10 sm:py-14 border-b border-[#DCD4C4]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* STEP 01: Flexible Pickup / Starting Location */}
-          <div className="bg-[#EFEAE0] border-2 border-[#B08D3F]/60 rounded-2xl p-5 sm:p-6 space-y-5 shadow-md">
+          <div className="liquid-glass-paper border-2 border-[#B08D3F]/65 rounded-2xl p-5 sm:p-6 space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
@@ -833,7 +833,7 @@ export default function TripPlannerStudio() {
                 </p>
               </div>
 
-              <div className="px-3.5 py-2 rounded-xl bg-[#14120F] text-[#F6F3EC] border border-[#B08D3F] shrink-0 flex items-center gap-2.5">
+              <div className="px-4 py-2 rounded-full liquid-glass-pill text-[#F6F3EC] border-[#B08D3F]/80 shrink-0 flex items-center gap-2.5">
                 <Flag className="w-4 h-4 text-[#C9A227] shrink-0" />
                 <div>
                   <div className="font-mono text-[10px] text-[#B08D3F] uppercase">
@@ -958,7 +958,7 @@ export default function TripPlannerStudio() {
           </div>
 
           {/* BELOW MAP: STEP 02 Search & Add Stops Across Full Width */}
-          <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+          <div className="liquid-glass-paper rounded-2xl p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
@@ -1019,8 +1019,8 @@ export default function TripPlannerStudio() {
                     key={dest.id}
                     className={`rounded-xl border overflow-hidden transition-all flex items-stretch ${
                       isAdded
-                        ? "bg-[#14120F] text-[#F6F3EC] border-[#B08D3F] shadow-md"
-                        : "bg-[#F6F3EC] text-[#14120F] border-[#DCD4C4] hover:border-[#B08D3F]"
+                        ? "liquid-glass-dark text-[#F6F3EC] border-[#B08D3F]/85"
+                        : "bg-[#F6F3EC]/85 backdrop-blur-sm text-[#14120F] border-[#DCD4C4] hover:border-[#B08D3F]"
                     }`}
                   >
                     <div className="relative w-24 min-h-[96px] shrink-0 bg-[#1C1914]">
@@ -1093,7 +1093,7 @@ export default function TripPlannerStudio() {
           {/* STEPS 03 & 04: Journey Sequence + Dates & Preferences */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* STEP 03: Reorderable Journey Sequence (7 cols) */}
-            <div className="lg:col-span-7 bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+            <div className="lg:col-span-7 liquid-glass-paper rounded-2xl p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
@@ -1280,7 +1280,7 @@ export default function TripPlannerStudio() {
             </div>
 
             {/* STEP 04: Dates, Timing & Preferences (5 cols) */}
-            <div className="lg:col-span-5 bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+            <div className="lg:col-span-5 liquid-glass-paper rounded-2xl p-5 sm:p-6 space-y-5">
               <div>
                 <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
                   STEP 04 · DATES &amp; PREFERENCES
@@ -1464,9 +1464,11 @@ export default function TripPlannerStudio() {
       </section>
 
       {/* SECTION C: Dedicated Full-Width "Ready to Book Your Route" Section */}
-      <section className="py-14 sm:py-20 bg-[#EFEAE0]/60 border-b border-[#DCD4C4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#EFEAE0] border-2 border-[#B08D3F] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl space-y-8">
+      <section className="py-14 sm:py-20 bg-[#EFEAE0]/60 relative overflow-hidden border-b border-[#DCD4C4]">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/12 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-[#1F4C4C]/12 blur-3xl" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="liquid-glass-paper border-2 border-[#B08D3F]/75 rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#DCD4C4]">
               <div>
                 <span className="font-mono text-xs text-[#1F4C4C] uppercase tracking-wider font-bold block">
@@ -1477,7 +1479,7 @@ export default function TripPlannerStudio() {
                 </h2>
               </div>
 
-              <span className="px-3.5 py-1.5 rounded-lg bg-[#14120F] text-[#E0C068] font-mono text-xs font-bold uppercase tracking-wider">
+              <span className="px-4 py-1.5 rounded-full liquid-glass-pill text-[#E0C068] border-[#B08D3F]/75 font-mono text-xs font-bold uppercase tracking-wider">
                 {isRoundTrip ? "Round Trip" : "One-Way"} · {stops.length}{" "}
                 {stops.length === 1 ? "Stop" : "Stops"}
               </span>
@@ -1576,7 +1578,7 @@ export default function TripPlannerStudio() {
               </div>
 
               {/* Right 5 Cols: Contact Info (Optional) & Dispatch Actions */}
-              <div className="lg:col-span-5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl p-5 sm:p-6 space-y-4">
+              <div className="lg:col-span-5 bg-[#F6F3EC]/85 backdrop-blur-md border border-white/80 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
                 <div className="space-y-1">
                   <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4C4C]">
                     SEND DIRECTLY TO R RAMESH

@@ -252,8 +252,10 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative border-b border-[#DCD4C4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="py-20 sm:py-28 bg-[#F6F3EC] text-[#14120F] relative overflow-hidden border-b border-[#DCD4C4]">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-[#B08D3F]/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/5 w-80 h-80 rounded-full bg-[#1F4C4C]/10 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Booking Header */}
         <div className="max-w-3xl mb-12 sm:mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-wider text-[#1F4C4C]">
@@ -285,7 +287,7 @@ export default function ContactSection() {
                     if (nameInput) (nameInput as HTMLInputElement).focus();
                   }
                 }}
-                className="w-full p-5 bg-[#EFEAE0] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between group transition-all shadow-sm text-left cursor-pointer"
+                className="w-full p-5 liquid-glass-paper hover:border-[#B08D3F] rounded-2xl flex items-center justify-between group transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-lg bg-[#F6F3EC] border border-[#DCD4C4] flex items-center justify-center group-hover:border-[#B08D3F] transition-colors">
@@ -311,7 +313,7 @@ export default function ContactSection() {
               {/* Direct Call Card */}
               <a
                 href={`tel:${BUSINESS_INFO.phoneClean}`}
-                className="p-5 bg-[#EFEAE0] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between group transition-all shadow-sm"
+                className="p-5 liquid-glass-paper hover:border-[#B08D3F] rounded-2xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-lg bg-[#F6F3EC] border border-[#DCD4C4] flex items-center justify-center text-[#1F4C4C] group-hover:border-[#B08D3F] transition-colors">
@@ -337,7 +339,7 @@ export default function ContactSection() {
               {/* Email Card */}
               <a
                 href={`mailto:${BUSINESS_INFO.email}`}
-                className="p-5 bg-[#EFEAE0] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between group transition-all shadow-sm"
+                className="p-5 liquid-glass-paper hover:border-[#B08D3F] rounded-2xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-lg bg-[#F6F3EC] border border-[#DCD4C4] flex items-center justify-center text-[#1F4C4C] group-hover:border-[#B08D3F] transition-colors">
@@ -362,7 +364,7 @@ export default function ContactSection() {
             </div>
 
             {/* Embedded Google Map */}
-            <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-xl p-3 space-y-2 shadow-sm">
+            <div className="liquid-glass-paper rounded-2xl p-3 space-y-2">
               <div className="flex items-center justify-between px-2 pt-1">
                 <span className="font-body text-xs text-[#1F4C4C] uppercase tracking-wider flex items-center gap-1.5 font-semibold">
                   <MapPin className="w-3.5 h-3.5 text-[#B08D3F]" />
@@ -388,7 +390,7 @@ export default function ContactSection() {
 
           {/* Right Column: Booking & Enquiry Form (7 cols) */}
           <div className="lg:col-span-7">
-            <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-xl p-4 sm:p-8 shadow-sm relative text-[#14120F]">
+            <div className="liquid-glass-paper rounded-2xl p-4 sm:p-8 relative text-[#14120F]">
               {/* Form Ticket Header with Tab Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DCD4C4] mb-6">
                 <div>

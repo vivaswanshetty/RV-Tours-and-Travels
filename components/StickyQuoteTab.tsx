@@ -19,6 +19,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
+import LiquidGlass from "./LiquidGlass";
 import WhatsAppIcon from "./WhatsAppIcon";
 import ModernDatePicker, { ModernTimePicker, parseDateString } from "./ModernDatePicker";
 
@@ -209,51 +210,77 @@ export default function StickyQuoteTab() {
       {!isOpen && (
         <>
           {/* Desktop Right Edge Tab */}
-          <button
-            onClick={() => setIsOpen(true)}
-            aria-expanded={isOpen}
-            aria-label="Open Plan My Trip quote window"
-            className="hidden md:flex fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-[#14120F] text-[#F6F3EC] border-l-2 border-t-2 border-b-2 border-[#B08D3F] hover:border-[#E0C068] rounded-l-xl px-3 py-5 shadow-[-5px_0_25px_rgba(0,0,0,0.6)] hover:shadow-[-5px_0_25px_rgba(176,141,63,0.35)] transition-all duration-300 hover:-translate-x-1 group flex-col items-center gap-3 cursor-pointer"
-          >
-            {/* Compass Icon */}
-            <div className="w-6 h-6 rounded-full bg-[#1F4C4C] border border-[#B08D3F] flex items-center justify-center text-[#E0C068] group-hover:rotate-45 transition-transform duration-300">
-              <Compass className="w-3.5 h-3.5" />
-            </div>
-
-            {/* Vertical Typography: PLAN MY TRIP */}
-            <span
-              className="font-body text-[11px] font-bold tracking-widest text-[#E0C068] uppercase group-hover:text-white transition-colors"
-              style={{ writingMode: "vertical-rl" }}
+          <div className="hidden md:block fixed right-0 top-1/2 -translate-y-1/2 z-40 hover:-translate-x-1 transition-transform duration-300">
+            <LiquidGlass
+              interactive
+              tint="obsidian"
+              radius={12}
+              bevelDepth={10}
+              scale={22}
+              aberration={1}
+              frost={14}
+              className="rounded-l-xl border-l-2 border-t-2 border-b-2 border-[#B08D3F] hover:border-[#E0C068] shadow-[-5px_0_25px_rgba(0,0,0,0.55)] hover:shadow-[-5px_0_25px_rgba(176,141,63,0.35)]"
             >
-              PLAN MY TRIP
-            </span>
+              <button
+                onClick={() => setIsOpen(true)}
+                aria-expanded={isOpen}
+                aria-label="Open Plan My Trip quote window"
+                className="flex text-[#F6F3EC] px-3 py-5 group flex-col items-center gap-3 cursor-pointer"
+              >
+                {/* Compass Icon */}
+                <div className="w-6 h-6 rounded-full bg-[#1F4C4C]/85 border border-[#B08D3F] flex items-center justify-center text-[#E0C068] group-hover:rotate-45 transition-transform duration-300">
+                  <Compass className="w-3.5 h-3.5" />
+                </div>
 
-            {/* Indicator Dot */}
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B6B] animate-pulse" />
-          </button>
+                {/* Vertical Typography: PLAN MY TRIP */}
+                <span
+                  className="font-body text-[11px] font-bold tracking-widest text-[#E0C068] uppercase group-hover:text-white transition-colors"
+                  style={{ writingMode: "vertical-rl" }}
+                >
+                  PLAN MY TRIP
+                </span>
+
+                {/* Indicator Dot */}
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B6B] animate-pulse" />
+              </button>
+            </LiquidGlass>
+          </div>
 
           {/* Mobile Bottom-Left Docked Ticket Tab */}
-          <button
-            onClick={() => setIsOpen(true)}
-            aria-expanded={isOpen}
-            aria-label="Open Plan My Trip quote window"
-            className="md:hidden fixed bottom-6 left-4 z-40 bg-[#14120F] text-[#F6F3EC] border border-[#B08D3F] hover:border-[#E0C068] rounded-full px-4 py-2.5 shadow-2xl flex items-center gap-2 cursor-pointer active:scale-95 transition-all"
-          >
-            <div className="w-5 h-5 rounded-full bg-[#1F4C4C] border border-[#B08D3F] flex items-center justify-center text-[#E0C068]">
-              <Compass className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-body text-xs font-bold tracking-wider text-[#E0C068] uppercase">
-              Plan My Trip
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B6B] animate-pulse" />
-          </button>
+          <div className="md:hidden fixed bottom-6 left-4 z-40 active:scale-95 transition-transform">
+            <LiquidGlass
+              interactive
+              tint="obsidian"
+              radius={999}
+              bevelDepth={10}
+              scale={22}
+              aberration={1}
+              frost={14}
+              className="rounded-full border border-[#B08D3F] hover:border-[#E0C068] shadow-2xl"
+            >
+              <button
+                onClick={() => setIsOpen(true)}
+                aria-expanded={isOpen}
+                aria-label="Open Plan My Trip quote window"
+                className="text-[#F6F3EC] px-4 py-2.5 flex items-center gap-2 cursor-pointer"
+              >
+                <div className="w-5 h-5 rounded-full bg-[#1F4C4C]/85 border border-[#B08D3F] flex items-center justify-center text-[#E0C068]">
+                  <Compass className="w-3.5 h-3.5" />
+                </div>
+                <span className="font-body text-xs font-bold tracking-wider text-[#E0C068] uppercase">
+                  Plan My Trip
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B6B] animate-pulse" />
+              </button>
+            </LiquidGlass>
+          </div>
         </>
       )}
 
       {/* Expanded State: Big Screen-Covering Window Modal */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 md:p-6 lg:p-8 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 md:p-6 lg:p-8 animate-in fade-in duration-200"
           onClick={() => setIsOpen(false)}
         >
           <div
@@ -262,10 +289,10 @@ export default function StickyQuoteTab() {
             role="dialog"
             aria-modal="true"
             aria-label="Plan My Trip"
-            className="w-full max-w-5xl h-auto max-h-[92vh] bg-[#14120F] text-[#F6F3EC] border border-[#B08D3F] rounded-2xl shadow-[0_25px_80px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 relative"
+            className="w-full max-w-5xl h-auto max-h-[92vh] liquid-glass-dark text-[#F6F3EC] border-[#B08D3F]/80 rounded-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 relative"
           >
             {/* Window Top Title Bar */}
-            <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-[#383229] bg-[#181510] shrink-0">
+            <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10 bg-[#14120F]/55 backdrop-blur-md shrink-0">
               <div className="flex items-center gap-3">
                 <div className="relative h-11 aspect-[1024/682] rounded-xl overflow-hidden bg-[#FAF7EF] border border-[#B08D3F] p-0.5 shadow-sm shrink-0">
                   <Image
@@ -577,7 +604,7 @@ export default function StickyQuoteTab() {
                 </div>
 
                 {/* Window Bottom Action Deck */}
-                <div className="border-t border-[#383229] bg-[#181510] px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+                <div className="border-t border-white/10 bg-[#14120F]/60 backdrop-blur-md px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs font-body font-normal text-[#F6F3EC]/80">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-[#C9A227] shrink-0" />
