@@ -17,10 +17,6 @@ import {
   buildTripItineraryWhatsAppUrl,
   buildGoogleMapsRouteUrl,
 } from "../lib/trip-planner.ts";
-import {
-  INDIA_OUTLINE_GEO,
-  KARNATAKA_OUTLINE_GEO,
-} from "../lib/india-geo.ts";
 
 // 1. Verify all fleet & destination images exist in public/
 for (const cfg of Object.values(FLEET_CAPACITY_CONFIG)) {
@@ -141,6 +137,5 @@ assert.ok(defaultTrending.length >= 5, "Empty search should provide trending sug
 const ootyStop = searchablePlaceToStop(ootyMatches[0], "t1");
 assert.ok(typeof ootyStop.lat === "number" && typeof ootyStop.lng === "number");
 assert.ok(SEARCHABLE_INDIA_PLACES.length >= 30);
-assert.ok(INDIA_OUTLINE_GEO.length >= 30 && KARNATAKA_OUTLINE_GEO.length >= 10);
 
-console.log("All vehicle-recommender, search autocomplete & India map self-checks passed!");
+console.log("All vehicle-recommender, search autocomplete & trip-planner self-checks passed!");

@@ -151,7 +151,6 @@ export default function StickyQuoteTab() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
 
     const destStr = destinationCustom.trim()
       ? `${destinationCustom.trim()} (mention if any other places also)`
@@ -163,8 +162,8 @@ export default function StickyQuoteTab() {
       `Hello Ramesh, I would like to plan a trip with RV Tours & Travels.`,
       ``,
       `*Trip Enquiry Details:*`,
-      `• *Passenger Name:* ${name.trim()}`,
-      `• *WhatsApp:* ${phone.trim()}`,
+      ...(name.trim() ? [`• *Passenger Name:* ${name.trim()}`] : []),
+      ...(phone.trim() ? [`• *WhatsApp:* ${phone.trim()}`] : []),
       `• *Destination / Route:* ${destStr}`,
       `• *Vehicle Preference:* ${vehicleType && vehicleType !== "Select vehicle type" ? vehicleType : "[Enter vehicle type / name]"}`,
       `• *No. of Members:* ${members && members !== "Select no. of members" ? members : "[Enter no. of members]"}`,
@@ -337,12 +336,11 @@ export default function StickyQuoteTab() {
                           htmlFor="quote-tab-name"
                           className="block font-body text-xs font-semibold text-[#E0C068] tracking-normal"
                         >
-                          Your Name *
+                          Your Name (optional)
                         </label>
                         <input
                           id="quote-tab-name"
                           type="text"
-                          required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="e.g. Anand Rao"
@@ -356,12 +354,11 @@ export default function StickyQuoteTab() {
                           htmlFor="quote-tab-phone"
                           className="block font-body text-xs font-semibold text-[#E0C068] tracking-normal"
                         >
-                          WhatsApp Contact Number *
+                          Phone / WhatsApp Number (optional)
                         </label>
                         <input
                           id="quote-tab-phone"
                           type="tel"
-                          required
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="e.g. +91 98455 11169"

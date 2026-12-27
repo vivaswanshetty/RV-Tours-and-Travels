@@ -45,12 +45,13 @@ export default function AboutSection() {
               </div>
 
               {/* Large Real Photograph of R Ramesh */}
-              <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#DCD4C4] bg-[#F6F3EC] shadow-inner mb-4">
+              <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#DCD4C4] bg-[#EFEAE0] shadow-inner mb-4">
                 <Image
-                  src="/ramesh-chauffeur.png"
+                  src="/ramesh-chauffeur.jpg"
                   alt="R Ramesh - Proprietor and Lead Chauffeur of RV Tours & Travels Udupi"
                   fill
                   priority
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover object-top filter brightness-[1.02] contrast-[1.02] group-hover:scale-102 transition-transform duration-500 ease-out"
                 />

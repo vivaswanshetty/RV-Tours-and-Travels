@@ -142,8 +142,8 @@ export default function ContactSection() {
       `Hello Ramesh, I would like to enquire about a booking with RV Tours & Travels (Ref: ${item.refCode}).`,
       ``,
       `*Trip Booking Details:*`,
-      `• *Passenger Name:* ${item.name}`,
-      `• *Contact Number:* ${item.phone}`,
+      ...(item.name.trim() ? [`• *Passenger Name:* ${item.name.trim()}`] : []),
+      ...(item.phone.trim() ? [`• *Contact Number:* ${item.phone.trim()}`] : []),
       `• *Service:* ${item.serviceType}`,
       `• *Vehicle Preference:* ${item.vehicleType && item.vehicleType.trim() ? item.vehicleType : "[Enter vehicle type / name]"}`,
       `• *No. of Members:* ${item.members && item.members.trim() ? item.members : "[Enter no. of members]"}`,
@@ -666,14 +666,13 @@ export default function ContactSection() {
                     {/* Passenger Name */}
                     <div>
                       <label htmlFor="name" className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5">
-                        Your Name *
+                        Your Name (optional)
                       </label>
                       <input
                         type="text"
                         id="name"
                         name="name"
                         autoComplete="name"
-                        required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="e.g. Raj Sharma"
@@ -684,14 +683,13 @@ export default function ContactSection() {
                     {/* Phone Number */}
                     <div>
                       <label htmlFor="phone" className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5">
-                        Phone / WhatsApp Number *
+                        Phone / WhatsApp Number (optional)
                       </label>
                       <input
                         type="tel"
                         id="phone"
                         name="phone"
                         autoComplete="tel"
-                        required
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 98457 XXXXX"

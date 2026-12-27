@@ -13,7 +13,6 @@ import {
   ChevronDown,
   Compass,
   Car,
-  Route,
   Briefcase,
   UserCheck,
   HelpCircle,
@@ -45,9 +44,15 @@ const NAV_GROUPS: NavGroupItem[] = [
     matchPaths: ["/"],
   },
   {
+    id: "plan-trip",
+    label: "Plan Trip",
+    href: "/plan-trip",
+    matchPaths: ["/plan-trip"],
+  },
+  {
     id: "explore",
     label: "Explore",
-    matchPaths: ["/services", "/packages", "/plan-trip"],
+    matchPaths: ["/services", "/packages"],
     children: [
       {
         label: "Services & Routes",
@@ -60,12 +65,6 @@ const NAV_GROUPS: NavGroupItem[] = [
         description: "Curated Karnataka & temple circuits",
         href: "/packages",
         icon: <Compass className="w-4 h-4 text-[#C9A227]" />,
-      },
-      {
-        label: "Plan Your Own Trip",
-        description: "Interactive Full-India route map & builder",
-        href: "/plan-trip",
-        icon: <Route className="w-4 h-4 text-[#C9A227]" />,
       },
     ],
   },
@@ -227,7 +226,7 @@ export default function Header() {
                   key={group.id}
                   href={group.href}
                   onMouseEnter={() => setOpenDropdownId(null)}
-                  className="relative px-4 py-1.5 text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1 whitespace-nowrap focus:outline-none"
+                  className="relative px-3 xl:px-4 py-1.5 text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1 whitespace-nowrap focus:outline-none"
                 >
                   {isActive && (
                     <motion.div
@@ -265,7 +264,7 @@ export default function Header() {
                   onClick={() =>
                     setOpenDropdownId(isOpen ? null : group.id)
                   }
-                  className="relative px-4 py-1.5 text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap focus:outline-none cursor-pointer"
+                  className="relative px-3 xl:px-4 py-1.5 text-xs font-body font-semibold uppercase tracking-wide rounded-full transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap focus:outline-none cursor-pointer"
                 >
                   {isActive && (
                     <motion.div

@@ -35,13 +35,13 @@ export default function FleetSection() {
             >
               {/* Card Top: Large Photographic View */}
               <div>
-                <div className="relative aspect-[16/9] w-full bg-[#E5DFD1] overflow-hidden border-b border-[#DCD4C4]">
+                <div className="relative aspect-[16/9] w-full bg-[#0D0B09] overflow-hidden border-b border-[#DCD4C4]">
                   <Image
                     src={vehicle.imageSrc}
                     alt={vehicle.imageAlt}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover group-hover:scale-103 transition-transform duration-500 ease-out"
+                    className="object-contain p-1 group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                   />
                   {/* Segment Badge */}
                   <div className="absolute top-3 right-3 bg-[#14120F]/85 border border-[#B08D3F]/60 px-2.5 py-1 rounded text-xs font-body text-[#E0C068] tracking-wide uppercase backdrop-blur-sm flex items-center gap-1.5 shadow-md font-semibold">

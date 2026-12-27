@@ -425,26 +425,33 @@ export default function VehicleRecommender({
                 className="bg-[#14120F] text-[#F6F3EC] border-2 border-[#B08D3F] rounded-2xl overflow-hidden shadow-xl"
               >
                 <div className="grid grid-cols-1 md:grid-cols-12">
-                  {/* Vehicle Photo */}
-                  <div className="md:col-span-5 relative aspect-[16/10] md:aspect-auto md:min-h-[280px] bg-[#1C1914] border-b md:border-b-0 md:border-r border-[#383229] overflow-hidden">
-                    <Image
-                      src={activeEval.vehicle.imageSrc}
-                      alt={activeEval.vehicle.imageAlt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 40vw"
-                      className="object-cover object-center"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#14120F]/75 via-transparent to-[#14120F]/35" />
-                    <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#14120F]/90 border border-[#B08D3F] text-[11px] font-mono font-bold text-[#E0C068] uppercase tracking-wider backdrop-blur-sm">
-                      <Award className="w-3.5 h-3.5 text-[#C9A227]" />
-                      <span>
-                        {isRecommendedSelected ? "SMART BEST MATCH" : "SELECTED RIDE"}
+                  {/* Vehicle Photo Stage (Full 16:9 Uncropped View) */}
+                  <div className="md:col-span-6 bg-[#0D0B09] border-b md:border-b-0 md:border-r border-[#383229] flex flex-col justify-between p-3 sm:p-4">
+                    <div className="flex items-center justify-between gap-2 pb-2">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#14120F] border border-[#B08D3F] text-[11px] font-mono font-bold text-[#E0C068] uppercase tracking-wider">
+                        <Award className="w-3.5 h-3.5 text-[#C9A227]" />
+                        <span>
+                          {isRecommendedSelected ? "SMART BEST MATCH" : "SELECTED RIDE"}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#F6F3EC]/55 uppercase">
+                        AC · Sanitized
                       </span>
+                    </div>
+
+                    <div className="relative aspect-[16/9] w-full my-auto rounded-xl overflow-hidden bg-[#0D0B09]">
+                      <Image
+                        src={activeEval.vehicle.imageSrc}
+                        alt={activeEval.vehicle.imageAlt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 45vw"
+                        className="object-contain"
+                      />
                     </div>
                   </div>
 
                   {/* Match Breakdown */}
-                  <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                  <div className="md:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-5">
                     <div className="space-y-3.5">
                       <div>
                         <div className="font-mono text-[11px] text-[#C9A227] uppercase tracking-wider font-semibold">

@@ -22,6 +22,8 @@ import {
   Navigation,
   Car,
   X,
+  Loader2,
+  Flag,
 } from "lucide-react";
 import {
   TRIP_DESTINATIONS,
@@ -51,7 +53,7 @@ import {
 } from "@/lib/vehicle-recommender";
 import ModernDatePicker, { ModernTimePicker, parseDateString } from "./ModernDatePicker";
 import VehicleRecommender from "./VehicleRecommender";
-import TripMapCanvas from "./TripMapCanvas";
+import TripMapCanvas, { type LiveRouteMetrics } from "./TripMapCanvas";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 const CATEGORY_TABS: { id: "all" | DestinationCategory; label: string }[] = [
@@ -62,6 +64,16 @@ const CATEGORY_TABS: { id: "all" | DestinationCategory; label: string }[] = [
   { id: "heritage", label: "Heritage & Cities" },
   { id: "transit", label: "Airports" },
 ];
+
+const QUICK_PICKUP_IDS = [
+  { id: "udupi", label: "Udupi City" },
+  { id: "manipal", label: "Manipal" },
+  { id: "mangalore-ixe", label: "Mangalore Airport (IXE)" },
+  { id: "mangalore-city", label: "Mangalore City" },
+  { id: "kundapura", label: "Kundapura" },
+  { id: "bengaluru", label: "Bengaluru" },
+  { id: "goa", label: "Goa" },
+] as const;
 
 function inferTripDaysSelectValue(
   fromDate: string,
@@ -105,6 +117,310 @@ function HighlightedMatch({ text, query }: { text: string; query: string }) {
   );
 }
 
+interface PlaceSearchComboboxProps {
+  placeholder: string;
+  actionLabel: string;
+  onSelectMappedPlace: (place: SearchableIndiaPlace) => void;
+  onSubmitCustomText: (text: string) => void;
+  selectedIds?: Set<string | null>;
+  listboxId: string;
+  ariaLabel: string;
+}
+
+function PlaceSearchCombobox({
+  placeholder,
+  actionLabel,
+  onSelectMappedPlace,
+  onSubmitCustomText,
+  selectedIds,
+  listboxId,
+  ariaLabel,
+}: PlaceSearchComboboxProps) {
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [highlightedIdx, setHighlightedIdx] = useState(-1);
+  const [remotePlaces, setRemotePlaces] = useState<SearchableIndiaPlace[]>([]);
+  const [isSearchingRemote, setIsSearchingRemote] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setFocused(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  const localMatches = useMemo(() => searchIndianPlaces(query, 6), [query]);
+
+  // Live Nominatim India search when typing 3+ chars for Google/YouTube-style All-India coverage
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 3) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsSearchingRemote(true);
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=5&addressdetails=1&q=${encodeURIComponent(
+            trimmed
+          )}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error("Nominatim unavailable");
+        const items = await res.json();
+        if (Array.isArray(items)) {
+          const parsed: SearchableIndiaPlace[] = items
+            .map((item: Record<string, unknown>, idx: number): SearchableIndiaPlace | null => {
+              const lat = Number(item.lat);
+              const lng = Number(item.lon);
+              if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+              const display = String(item.display_name || "");
+              const parts = display.split(",").map((s) => s.trim()).filter(Boolean);
+              const shortName = parts[0] || trimmed;
+              const regionLabel = parts.slice(1, 3).join(", ") || "India";
+              return {
+                id: `osm-${String(item.place_id || idx)}`,
+                name: parts.slice(0, 2).join(", ") || shortName,
+                shortName,
+                regionLabel,
+                category: "heritage",
+                lat,
+                lng,
+                terrain: "highway",
+              };
+            })
+            .filter((x): x is SearchableIndiaPlace => x !== null);
+          setRemotePlaces(parsed);
+        }
+      } catch {
+        setRemotePlaces([]);
+      } finally {
+        setIsSearchingRemote(false);
+      }
+    }, 320);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const activeSearchingRemote = query.trim().length >= 3 ? isSearchingRemote : false;
+
+  const combinedMatches = useMemo(() => {
+    const activeRemotePlaces = query.trim().length >= 3 ? remotePlaces : [];
+    const seenNames = new Set(localMatches.map((p) => p.shortName.toLowerCase()));
+    const dedupedRemote = activeRemotePlaces.filter(
+      (r) => !seenNames.has(r.shortName.toLowerCase())
+    );
+    return [...localMatches, ...dedupedRemote].slice(0, 8);
+  }, [localMatches, remotePlaces, query]);
+
+  const chooseMapped = (place: SearchableIndiaPlace) => {
+    onSelectMappedPlace(place);
+    setQuery("");
+    setFocused(false);
+    setHighlightedIdx(-1);
+  };
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (highlightedIdx >= 0 && highlightedIdx < combinedMatches.length) {
+      chooseMapped(combinedMatches[highlightedIdx]);
+      return;
+    }
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    const exact = combinedMatches.find(
+      (p) =>
+        p.shortName.toLowerCase() === trimmed.toLowerCase() ||
+        p.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (exact) {
+      chooseMapped(exact);
+      return;
+    }
+
+    onSubmitCustomText(trimmed);
+    setQuery("");
+    setFocused(false);
+    setHighlightedIdx(-1);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const total = combinedMatches.length + (query.trim().length > 0 ? 1 : 0);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setFocused(true);
+      setHighlightedIdx((prev) => (prev + 1) % Math.max(1, total));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlightedIdx((prev) => (prev <= 0 ? Math.max(0, total - 1) : prev - 1));
+    } else if (e.key === "Escape") {
+      setFocused(false);
+      setHighlightedIdx(-1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (highlightedIdx === combinedMatches.length && query.trim()) {
+        onSubmitCustomText(query.trim());
+        setQuery("");
+        setFocused(false);
+        setHighlightedIdx(-1);
+      } else {
+        handleSubmit();
+      }
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-[#B08D3F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            role="combobox"
+            aria-label={ariaLabel}
+            aria-expanded={focused}
+            aria-autocomplete="list"
+            aria-controls={listboxId}
+            value={query}
+            onFocus={() => setFocused(true)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setFocused(true);
+              setHighlightedIdx(-1);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            className="w-full pl-10 pr-9 py-3 bg-[#F6F3EC] border border-[#DCD4C4] focus:border-[#B08D3F] rounded-xl text-sm font-body text-[#14120F] placeholder:text-stone-500 focus:outline-none shadow-inner"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setHighlightedIdx(-1);
+              }}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-[#14120F] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className="px-5 py-3 rounded-xl bg-[#14120F] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border border-[#B08D3F] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4" />
+          <span>{actionLabel}</span>
+        </button>
+      </form>
+
+      {focused && (combinedMatches.length > 0 || query.trim().length > 0) && (
+        <div
+          id={listboxId}
+          role="listbox"
+          className="absolute left-0 right-0 z-[500] mt-1.5 bg-[#F6F3EC] border-2 border-[#B08D3F] rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto"
+        >
+          <div className="px-3.5 py-2 bg-[#EFEAE0] border-b border-[#DCD4C4] flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4C4C]">
+            <span>
+              {query.trim()
+                ? `Matching Places Across India (${combinedMatches.length})`
+                : "Popular Places & Quick Suggestions"}
+            </span>
+            {activeSearchingRemote && (
+              <span className="inline-flex items-center gap-1 text-[#B08D3F]">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span>Searching map...</span>
+              </span>
+            )}
+          </div>
+
+          {combinedMatches.map((place, idx) => {
+            const alreadyAdded = selectedIds ? selectedIds.has(place.id) : false;
+            const isHighlighted = highlightedIdx === idx;
+            return (
+              <button
+                key={place.id}
+                type="button"
+                role="option"
+                aria-selected={isHighlighted}
+                onClick={() => chooseMapped(place)}
+                onMouseEnter={() => setHighlightedIdx(idx)}
+                className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 border-b border-[#DCD4C4]/50 transition-colors cursor-pointer ${
+                  isHighlighted ? "bg-[#EFEAE0]" : "hover:bg-[#EFEAE0]/70"
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <MapPin className="w-4 h-4 text-[#B08D3F] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-body text-sm text-[#14120F] truncate">
+                      <HighlightedMatch text={place.name} query={query} />
+                    </div>
+                    <div className="font-mono text-[10px] text-[#14120F]/60 truncate">
+                      {place.regionLabel}
+                    </div>
+                  </div>
+                </div>
+
+                <span
+                  className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase shrink-0 ${
+                    alreadyAdded
+                      ? "bg-[#1F4C4C]/15 text-[#1F4C4C]"
+                      : "bg-[#14120F] text-[#E0C068]"
+                  }`}
+                >
+                  {alreadyAdded ? "Added" : "+ Select"}
+                </span>
+              </button>
+            );
+          })}
+
+          {query.trim().length > 0 && (
+            <button
+              type="button"
+              role="option"
+              aria-selected={highlightedIdx === combinedMatches.length}
+              onClick={() => {
+                onSubmitCustomText(query.trim());
+                setQuery("");
+                setFocused(false);
+                setHighlightedIdx(-1);
+              }}
+              onMouseEnter={() => setHighlightedIdx(combinedMatches.length)}
+              className={`w-full px-3.5 py-3 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                highlightedIdx === combinedMatches.length
+                  ? "bg-[#EFEAE0]"
+                  : "bg-[#F6F3EC] hover:bg-[#EFEAE0]/70"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Plus className="w-4 h-4 text-[#1F4C4C] shrink-0" />
+                <span className="font-body text-xs sm:text-sm text-[#14120F] truncate">
+                  Use <strong>&ldquo;{query.trim()}&rdquo;</strong> as custom location
+                </span>
+              </div>
+              <span className="font-mono text-[10px] text-[#1F4C4C] font-bold uppercase shrink-0">
+                Custom
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function TripPlannerStudio() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -115,7 +431,7 @@ export default function TripPlannerStudio() {
     []
   );
 
-  // Default initial route: Coastal Temple Trail (Udupi -> Kollur -> Murudeshwar)
+  // Stop #1 is the flexible Pickup / Starting Point (defaults to Udupi, changeable anytime)
   const [stops, setStops] = useState<ItineraryStop[]>(() => {
     const initialIds = ["udupi", "kollur", "murudeshwar"];
     return initialIds
@@ -128,12 +444,7 @@ export default function TripPlannerStudio() {
 
   const [isRoundTrip, setIsRoundTrip] = useState(true);
   const [activeCategory, setActiveCategory] = useState<"all" | DestinationCategory>("all");
-
-  // Search bar state (YouTube/Google-style autocomplete)
-  const [placeQuery, setPlaceQuery] = useState("");
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [highlightedIdx, setHighlightedIdx] = useState(-1);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const [liveMetrics, setLiveMetrics] = useState<LiveRouteMetrics | null>(null);
 
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -142,7 +453,7 @@ export default function TripPlannerStudio() {
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>(["Full AC Throughout"]);
   const [notes, setNotes] = useState("");
 
-  // Smart Ride state (integrated with VehicleRecommender, hydrated from query params if present)
+  // Smart Ride state (integrated with VehicleRecommender)
   const [passengers, setPassengers] = useState(() => {
     const raw = searchParams.get("pax");
     const n = raw ? Number(raw) : NaN;
@@ -159,35 +470,29 @@ export default function TripPlannerStudio() {
   });
   const [chosenVehicleId, setChosenVehicleId] = useState<FleetVehicleId | null>(null);
 
-  // Optional traveler info for quick WhatsApp / Enquiry History logging
   const [passengerName, setPassengerName] = useState("");
   const [passengerPhone, setPassengerPhone] = useState("");
   const [sentConfirmation, setSentConfirmation] = useState<string | null>(null);
   const nextUidRef = useRef(1);
 
-  // Close autocomplete dropdown on outside click
-  useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (
-        searchContainerRef.current &&
-        !searchContainerRef.current.contains(e.target as Node)
-      ) {
-        setSearchFocused(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  const nextUid = () => String(nextUidRef.current++);
 
-  const searchSuggestions = useMemo(
-    () => searchIndianPlaces(placeQuery, 7),
-    [placeQuery]
-  );
+  const pickupStop = stops[0];
 
   const summary = useMemo(
     () => calculateItinerarySummary(stops, isRoundTrip),
     [stops, isRoundTrip]
   );
+
+  // Use live OSRM road metrics when all stops are mapped and OSRM responded; otherwise fallback seamlessly
+  const effectiveDistanceKm =
+    liveMetrics && summary.allLegsReliable
+      ? liveMetrics.distanceKm
+      : summary.totalMappedDistanceKm;
+  const effectiveDurationLabel =
+    liveMetrics && summary.allLegsReliable
+      ? liveMetrics.durationLabel
+      : summary.totalDurationLabel;
 
   const rideResult = useMemo(
     () =>
@@ -214,111 +519,80 @@ export default function TripPlannerStudio() {
       ? rideResult.convoySuggestion
       : `${activeVehicleEval.vehicle.name} (${activeVehicleEval.variantLabel})`;
 
-  const nextUid = () => String(nextUidRef.current++);
+  // Set flexible initial pickup / starting stop (replaces Stop #1 without wiping destinations)
+  const setPickupStop = (newPickup: ItineraryStop) => {
+    setStops((prev) => {
+      const rest = prev
+        .slice(1)
+        .filter(
+          (s) =>
+            !newPickup.destinationId ||
+            s.destinationId !== newPickup.destinationId
+        );
+      return [newPickup, ...rest];
+    });
+  };
 
+  const handleQuickPickupChip = (id: string) => {
+    const curated = destMap.get(id);
+    if (curated) {
+      setPickupStop(destinationToStop(curated, `pickup-${nextUid()}`));
+      return;
+    }
+    const found = searchIndianPlaces(id, 5).find((p) => p.id === id);
+    if (found) {
+      setPickupStop(searchablePlaceToStop(found, `pickup-${nextUid()}`));
+    }
+  };
+
+  // Apply quick-start template while preserving the customer's chosen Pickup Point as Stop #1!
   const handleApplyPreset = (presetId: string) => {
     const preset = PRESET_ITINERARIES.find((p) => p.id === presetId);
     if (!preset) return;
-    const nextStops = preset.stopIds
+
+    const templateStops = preset.stopIds
       .map((id, idx) => {
         const dest = destMap.get(id);
         return dest ? destinationToStop(dest, `${nextUid()}-${idx}`) : null;
       })
       .filter((s): s is ItineraryStop => s !== null);
-    setStops(nextStops);
+
+    // Keep user's current flexible pickup point if it differs from template's first stop
+    const currentPickup = stops[0];
+    if (
+      currentPickup &&
+      currentPickup.destinationId !== templateStops[0]?.destinationId
+    ) {
+      const filteredTemplate = templateStops.filter(
+        (t) => !currentPickup.destinationId || t.destinationId !== currentPickup.destinationId
+      );
+      setStops([currentPickup, ...filteredTemplate]);
+    } else {
+      setStops(templateStops);
+    }
     setIsRoundTrip(preset.isRoundTrip);
   };
 
   const handleAddDestination = (dest: TripDestination) => {
-    const existing = stops.find((s) => s.destinationId === dest.id);
-    if (existing) {
-      if (stops.length > 1) {
-        setStops((prev) => prev.filter((s) => s.uid !== existing.uid));
-      }
+    const existingIdx = stops.findIndex((s) => s.destinationId === dest.id);
+    if (existingIdx !== -1) {
+      if (existingIdx === 0) return; // Don't accidentally delete pickup point via card toggle
+      setStops((prev) => prev.filter((_, i) => i !== existingIdx));
       return;
     }
     setStops((prev) => [...prev, destinationToStop(dest, nextUid())]);
   };
 
   const handleAddPlaceStop = (newStop: ItineraryStop) => {
-    const existing = newStop.destinationId
-      ? stops.find((s) => s.destinationId === newStop.destinationId)
-      : null;
-    if (existing) {
-      if (stops.length > 1) {
-        setStops((prev) => prev.filter((s) => s.uid !== existing.uid));
-      }
+    const existingIdx = newStop.destinationId
+      ? stops.findIndex((s) => s.destinationId === newStop.destinationId)
+      : -1;
+    if (existingIdx !== -1) {
+      if (existingIdx === 0) return;
+      setStops((prev) => prev.filter((_, i) => i !== existingIdx));
       return;
     }
     setStops((prev) => [...prev, newStop]);
-  };
-
-  const handleSelectSuggestion = (place: SearchableIndiaPlace) => {
-    const existing = stops.find((s) => s.destinationId === place.id);
-    if (!existing) {
-      setStops((prev) => [...prev, searchablePlaceToStop(place, nextUid())]);
-    }
-    setPlaceQuery("");
-    setSearchFocused(false);
-    setHighlightedIdx(-1);
-  };
-
-  const handleSubmitCustomSearch = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (
-      highlightedIdx >= 0 &&
-      highlightedIdx < searchSuggestions.length
-    ) {
-      handleSelectSuggestion(searchSuggestions[highlightedIdx]);
-      return;
-    }
-    const trimmed = placeQuery.trim();
-    if (!trimmed) return;
-
-    // If top suggestion matches exact shortName/name, prefer mapped place
-    const exactMatch = searchSuggestions.find(
-      (p) =>
-        p.shortName.toLowerCase() === trimmed.toLowerCase() ||
-        p.name.toLowerCase() === trimmed.toLowerCase()
-    );
-    if (exactMatch) {
-      handleSelectSuggestion(exactMatch);
-      return;
-    }
-
-    setStops((prev) => [...prev, createCustomStop(trimmed, nextUid())]);
-    setPlaceQuery("");
-    setSearchFocused(false);
-    setHighlightedIdx(-1);
-  };
-
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    const totalOptions =
-      searchSuggestions.length + (placeQuery.trim().length > 0 ? 1 : 0);
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSearchFocused(true);
-      setHighlightedIdx((prev) => (prev + 1) % Math.max(1, totalOptions));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setHighlightedIdx((prev) =>
-        prev <= 0 ? Math.max(0, totalOptions - 1) : prev - 1
-      );
-    } else if (e.key === "Escape") {
-      setSearchFocused(false);
-      setHighlightedIdx(-1);
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (highlightedIdx === searchSuggestions.length && placeQuery.trim()) {
-        setStops((prev) => [...prev, createCustomStop(placeQuery.trim(), nextUid())]);
-        setPlaceQuery("");
-        setSearchFocused(false);
-        setHighlightedIdx(-1);
-      } else {
-        handleSubmitCustomSearch();
-      }
-    }
   };
 
   const handleMoveStop = (index: number, direction: -1 | 1) => {
@@ -329,6 +603,15 @@ export default function TripPlannerStudio() {
       const [moved] = next.splice(index, 1);
       next.splice(target, 0, moved);
       return next;
+    });
+  };
+
+  const handleMakePickup = (index: number) => {
+    if (index <= 0 || index >= stops.length) return;
+    setStops((prev) => {
+      const next = [...prev];
+      const [picked] = next.splice(index, 1);
+      return [picked, ...next];
     });
   };
 
@@ -353,6 +636,15 @@ export default function TripPlannerStudio() {
     [stops]
   );
 
+  const effectiveSummary = useMemo(
+    () => ({
+      ...summary,
+      totalMappedDistanceKm: effectiveDistanceKm,
+      totalDurationLabel: effectiveDurationLabel,
+    }),
+    [summary, effectiveDistanceKm, effectiveDurationLabel]
+  );
+
   const buildItineraryNotesBlock = () => {
     const routeStr = stops.map((s, i) => `${i + 1}. ${s.shortName}`).join(" -> ");
     const fullRoute =
@@ -361,10 +653,11 @@ export default function TripPlannerStudio() {
         : routeStr;
     const distPart =
       summary.mappedLegCount > 0
-        ? `Est. ${summary.totalMappedDistanceKm} km (${summary.totalDurationLabel})`
+        ? `Est. ${effectiveDistanceKm} km (${effectiveDurationLabel})`
         : "Distance to be confirmed";
     const prefPart = selectedPrefs.length > 0 ? selectedPrefs.join(", ") : "Standard";
     const parts = [
+      `Pickup Point: ${stops[0]?.shortName || "Flexible"}`,
       `Custom Itinerary (${isRoundTrip ? "Round Trip" : "One-Way"}): ${fullRoute}`,
       `Distance/Time: ${distPart}`,
       `Luggage: ${rideResult.luggageSummaryLabel}`,
@@ -380,7 +673,7 @@ export default function TripPlannerStudio() {
       passengerPhone,
       stops,
       isRoundTrip,
-      summary,
+      summary: effectiveSummary,
       fromDate,
       toDate,
       pickupTime,
@@ -395,7 +688,7 @@ export default function TripPlannerStudio() {
     });
 
     const refCode = `RV-${Date.now().toString().slice(-6)}`;
-    const pickupLoc = stops[0]?.shortName || "Udupi";
+    const pickupLoc = stops[0]?.shortName || "Flexible Pickup";
     const destStops =
       stops.length > 1
         ? stops
@@ -424,7 +717,7 @@ export default function TripPlannerStudio() {
         tripDays: inferTripDaysSelectValue(
           fromDate,
           toDate,
-          summary.totalMappedDistanceKm,
+          effectiveDistanceKm,
           isRoundTrip
         ),
         pickupLocation: pickupLoc,
@@ -457,7 +750,7 @@ export default function TripPlannerStudio() {
           tripDays: inferTripDaysSelectValue(
             fromDate,
             toDate,
-            summary.totalMappedDistanceKm,
+            effectiveDistanceKm,
             isRoundTrip
           ),
           pickupLocation: pickupLoc,
@@ -478,7 +771,7 @@ export default function TripPlannerStudio() {
   };
 
   const handleCarryToEnquiryForm = () => {
-    const pickupLoc = stops[0]?.shortName || "Udupi";
+    const pickupLoc = stops[0]?.shortName || "Flexible Pickup";
     const destStops =
       stops.length > 1
         ? stops
@@ -505,7 +798,7 @@ export default function TripPlannerStudio() {
       tripDays: inferTripDaysSelectValue(
         fromDate,
         toDate,
-        summary.totalMappedDistanceKm,
+        effectiveDistanceKm,
         isRoundTrip
       ),
       pickupLocation: pickupLoc,
@@ -522,663 +815,600 @@ export default function TripPlannerStudio() {
 
   return (
     <div className="bg-[#F6F3EC] text-[#14120F]">
-      {/* SECTION A: Quick Templates + Steps 1-3 + Sticky Interactive India Map */}
-      <section className="py-12 sm:py-16 border-b border-[#DCD4C4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Quick-Start Route Presets */}
-          <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-4 sm:p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#1F4C4C]">
-                <Route className="w-3.5 h-3.5 text-[#B08D3F]" />
-                <span>QUICK-START ROUTE TEMPLATES (OR CUSTOMIZE BELOW)</span>
+      {/* SECTION A: Step 01 Flexible Pickup Point + Full Horizontal Map + Step 02 Search & Add Stops */}
+      <section className="py-10 sm:py-14 border-b border-[#DCD4C4]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          {/* STEP 01: Flexible Pickup / Starting Location */}
+          <div className="bg-[#EFEAE0] border-2 border-[#B08D3F]/60 rounded-2xl p-5 sm:p-6 space-y-5 shadow-md">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
+                  STEP 01 · INITIAL PICKUP / STARTING POINT
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#14120F]">
+                  Where should we pick you up to start your trip?
+                </h2>
+                <p className="font-body text-xs sm:text-sm text-[#14120F]/75 mt-1">
+                  Start from Udupi, Mangalore Airport (IXE), Manipal, Bengaluru, Goa, or any pickup address — we pick you up anywhere and begin your journey from there.
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const udupi = destMap.get("udupi");
-                  if (udupi) setStops([destinationToStop(udupi, nextUid())]);
-                  setSentConfirmation(null);
-                }}
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#B08D3F] hover:text-[#14120F] uppercase cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset to Udupi Start</span>
-              </button>
+
+              <div className="px-3.5 py-2 rounded-xl bg-[#14120F] text-[#F6F3EC] border border-[#B08D3F] shrink-0 flex items-center gap-2.5">
+                <Flag className="w-4 h-4 text-[#C9A227] shrink-0" />
+                <div>
+                  <div className="font-mono text-[10px] text-[#B08D3F] uppercase">
+                    CURRENT PICKUP
+                  </div>
+                  <div className="font-display text-sm font-bold text-[#E0C068] truncate max-w-[190px]">
+                    {pickupStop?.shortName || "Select Pickup"}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {PRESET_ITINERARIES.map((preset) => (
+            {/* Pickup Search Bar + Quick Pickup Chips */}
+            <div className="space-y-3">
+              <PlaceSearchCombobox
+                placeholder="Type your pickup city, airport, railway station, or hotel..."
+                actionLabel="Set Pickup"
+                listboxId="pickup-suggestions-listbox"
+                ariaLabel="Choose initial pickup location"
+                onSelectMappedPlace={(place) =>
+                  setPickupStop(searchablePlaceToStop(place, `pickup-${nextUid()}`))
+                }
+                onSubmitCustomText={(text) =>
+                  setPickupStop(createCustomStop(text, `pickup-${nextUid()}`))
+                }
+              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4C4C]">
+                  Popular Pickups:
+                </span>
+                {QUICK_PICKUP_IDS.map((item) => {
+                  const active = pickupStop?.destinationId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleQuickPickupChip(item.id)}
+                      className={`px-3 py-1.5 rounded-full font-mono text-xs font-semibold transition-all cursor-pointer border ${
+                        active
+                          ? "bg-[#1F4C4C] text-[#F6F3EC] border-[#1F4C4C] shadow-sm"
+                          : "bg-[#F6F3EC] text-[#14120F]/80 border-[#DCD4C4] hover:border-[#B08D3F]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Quick-Start Route Presets (Preserving User's Pickup Point) */}
+            <div className="pt-4 border-t border-[#DCD4C4] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4C4C]">
+                  Quick-Start Route Ideas (Starts from {pickupStop?.shortName || "your pickup"}):
+                </span>
                 <button
-                  key={preset.id}
                   type="button"
-                  onClick={() => handleApplyPreset(preset.id)}
-                  className="p-3 bg-[#F6F3EC] hover:bg-[#14120F] text-[#14120F] hover:text-[#F6F3EC] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl text-left transition-all cursor-pointer group"
+                  onClick={() => {
+                    if (pickupStop) setStops([pickupStop]);
+                    setSentConfirmation(null);
+                  }}
+                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#B08D3F] hover:text-[#14120F] uppercase cursor-pointer"
                 >
-                  <div className="font-display text-sm font-bold group-hover:text-[#E0C068]">
-                    {preset.label}
-                  </div>
-                  <div className="font-mono text-[11px] text-[#14120F]/65 group-hover:text-[#F6F3EC]/70 mt-0.5 truncate">
-                    {preset.subtitle}
-                  </div>
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Clear Extra Stops</span>
                 </button>
-              ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {PRESET_ITINERARIES.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleApplyPreset(preset.id)}
+                    className="p-3 bg-[#F6F3EC] hover:bg-[#14120F] text-[#14120F] hover:text-[#F6F3EC] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl text-left transition-all cursor-pointer group"
+                  >
+                    <div className="font-display text-sm font-bold group-hover:text-[#E0C068]">
+                      {preset.label}
+                    </div>
+                    <div className="font-mono text-[11px] text-[#14120F]/65 group-hover:text-[#F6F3EC]/70 mt-0.5 truncate">
+                      {preset.subtitle}
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* 2-Column Route & Map Workspace */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* LEFT COLUMN (7 cols): Search/Add Stops, Arrange Sequence, Schedule & Style */}
-            <div className="lg:col-span-7 space-y-8">
-              {/* Step 1: Search & Visual Destination Catalog */}
-              <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                      STEP 01 · CHOOSE DESTINATIONS
-                    </span>
-                    <h2 className="font-display text-2xl font-bold text-[#14120F]">
-                      Search &amp; Add Stops to Your Journey
-                    </h2>
-                  </div>
-                  <span className="font-mono text-xs text-[#14120F]/65">
-                    {stops.length} {stops.length === 1 ? "stop" : "stops"} in route
+          {/* FULL HORIZONTAL INTERACTIVE MAP */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
+                  INTERACTIVE ROUTE BUILDER · CLICK PINS OR TAP MAP TO ADD STOPS
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#14120F]">
+                  Build Your Journey on the Map
+                </h2>
+              </div>
+              <div className="flex items-center gap-3 font-mono text-xs text-[#1F4C4C] font-bold">
+                <span>{stops.length} {stops.length === 1 ? "Stop" : "Stops"}</span>
+                {summary.mappedLegCount > 0 && (
+                  <span>
+                    · ~{effectiveDistanceKm} km · ~{effectiveDurationLabel}
+                    {liveMetrics?.source === "osrm" ? " (Road Route)" : ""}
                   </span>
-                </div>
+                )}
+              </div>
+            </div>
 
-                {/* YouTube / Google-Style Search Autocomplete Bar */}
-                <div ref={searchContainerRef} className="relative">
-                  <form
-                    onSubmit={handleSubmitCustomSearch}
-                    className="flex flex-col sm:flex-row gap-2.5"
+            <TripMapCanvas
+              stops={stops}
+              isRoundTrip={isRoundTrip}
+              summary={effectiveSummary}
+              onAddDestination={handleAddDestination}
+              onAddPlaceStop={handleAddPlaceStop}
+              onRemoveStop={handleRemoveStop}
+              onLiveMetricsChange={setLiveMetrics}
+            />
+          </div>
+
+          {/* BELOW MAP: STEP 02 Search & Add Stops Across Full Width */}
+          <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
+                  STEP 02 · SEARCH &amp; ADD DESTINATIONS
+                </span>
+                <h2 className="font-display text-2xl font-bold text-[#14120F]">
+                  Search Any Place in India or Pick Popular Stops
+                </h2>
+              </div>
+              <span className="font-mono text-xs text-[#14120F]/65">
+                {stops.length} {stops.length === 1 ? "stop" : "stops"} in route
+              </span>
+            </div>
+
+            {/* Google/YouTube-Style Search Autocomplete */}
+            <PlaceSearchCombobox
+              placeholder="Search any place in India (e.g. Sringeri, Ooty, Goa, Mumbai)..."
+              actionLabel="Add Stop"
+              listboxId="stop-suggestions-listbox"
+              ariaLabel="Search destinations to add"
+              selectedIds={selectedDestinationIds}
+              onSelectMappedPlace={(place) =>
+                handleAddPlaceStop(searchablePlaceToStop(place, nextUid()))
+              }
+              onSubmitCustomText={(text) =>
+                setStops((prev) => [...prev, createCustomStop(text, nextUid())])
+              }
+            />
+
+            {/* Category Filter Tabs */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {CATEGORY_TABS.map((cat) => {
+                const active = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`px-3.5 py-1.5 rounded-full font-mono text-xs whitespace-nowrap transition-all cursor-pointer border ${
+                      active
+                        ? "bg-[#14120F] text-[#E0C068] border-[#B08D3F] font-bold"
+                        : "bg-[#F6F3EC] text-[#14120F]/75 border-[#DCD4C4] hover:border-[#B08D3F]"
+                    }`}
                   >
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-[#B08D3F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        role="combobox"
-                        aria-expanded={searchFocused}
-                        aria-autocomplete="list"
-                        aria-controls="place-suggestions-listbox"
-                        value={placeQuery}
-                        onFocus={() => setSearchFocused(true)}
-                        onChange={(e) => {
-                          setPlaceQuery(e.target.value);
-                          setSearchFocused(true);
-                          setHighlightedIdx(-1);
-                        }}
-                        onKeyDown={handleSearchKeyDown}
-                        placeholder="Search any place in India (e.g. Sringeri, Ooty, Goa)..."
-                        className="w-full pl-10 pr-9 py-3 bg-[#F6F3EC] border border-[#DCD4C4] focus:border-[#B08D3F] rounded-xl text-sm font-body text-[#14120F] placeholder:text-stone-500 focus:outline-none shadow-inner"
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Full-Width 3-Column Visual Destination Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[420px] overflow-y-auto pr-1">
+              {filteredDestinations.map((dest) => {
+                const isAdded = selectedDestinationIds.has(dest.id);
+                const isPickup = pickupStop?.destinationId === dest.id;
+                return (
+                  <div
+                    key={dest.id}
+                    className={`rounded-xl border overflow-hidden transition-all flex items-stretch ${
+                      isAdded
+                        ? "bg-[#14120F] text-[#F6F3EC] border-[#B08D3F] shadow-md"
+                        : "bg-[#F6F3EC] text-[#14120F] border-[#DCD4C4] hover:border-[#B08D3F]"
+                    }`}
+                  >
+                    <div className="relative w-24 min-h-[96px] shrink-0 bg-[#1C1914]">
+                      <Image
+                        src={dest.imageSrc}
+                        alt={dest.imageAlt}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
                       />
-                      {placeQuery && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPlaceQuery("");
-                            setHighlightedIdx(-1);
-                          }}
-                          aria-label="Clear search query"
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-[#14120F] cursor-pointer"
+                    </div>
+
+                    <div className="p-3 flex-1 min-w-0 flex flex-col justify-between gap-2">
+                      <div>
+                        <div
+                          className={`font-mono text-[10px] uppercase tracking-wider truncate ${
+                            isAdded ? "text-[#C9A227]" : "text-[#1F4C4C] font-semibold"
+                          }`}
                         >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="px-4 py-3 rounded-xl bg-[#14120F] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border border-[#B08D3F] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Add Stop</span>
-                    </button>
-                  </form>
-
-                  {/* Live Autocomplete Suggestions Dropdown */}
-                  {searchFocused &&
-                    (searchSuggestions.length > 0 || placeQuery.trim().length > 0) && (
-                      <div
-                        id="place-suggestions-listbox"
-                        role="listbox"
-                        className="absolute left-0 right-0 z-30 mt-1.5 bg-[#F6F3EC] border-2 border-[#B08D3F] rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto"
-                      >
-                        <div className="px-3.5 py-2 bg-[#EFEAE0] border-b border-[#DCD4C4] font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4C4C]">
-                          {placeQuery.trim()
-                            ? `Matching Indian Destinations (${searchSuggestions.length})`
-                            : "Popular Places & Quick Suggestions"}
+                          {dest.regionLabel} · {dest.suggestedVisitHours}
                         </div>
-
-                        {searchSuggestions.map((place, idx) => {
-                          const alreadyAdded = selectedDestinationIds.has(place.id);
-                          const isHighlighted = highlightedIdx === idx;
-                          return (
-                            <button
-                              key={place.id}
-                              type="button"
-                              role="option"
-                              aria-selected={isHighlighted}
-                              onClick={() => handleSelectSuggestion(place)}
-                              onMouseEnter={() => setHighlightedIdx(idx)}
-                              className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 border-b border-[#DCD4C4]/50 transition-colors cursor-pointer ${
-                                isHighlighted
-                                  ? "bg-[#EFEAE0]"
-                                  : "hover:bg-[#EFEAE0]/70"
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <MapPin className="w-4 h-4 text-[#B08D3F] shrink-0" />
-                                <div className="min-w-0">
-                                  <div className="font-body text-sm text-[#14120F] truncate">
-                                    <HighlightedMatch
-                                      text={place.name}
-                                      query={placeQuery}
-                                    />
-                                  </div>
-                                  <div className="font-mono text-[10px] text-[#14120F]/60 truncate">
-                                    {place.regionLabel}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <span
-                                className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase shrink-0 ${
-                                  alreadyAdded
-                                    ? "bg-[#1F4C4C]/15 text-[#1F4C4C]"
-                                    : "bg-[#14120F] text-[#E0C068]"
-                                }`}
-                              >
-                                {alreadyAdded ? "Added" : "+ Add"}
-                              </span>
-                            </button>
-                          );
-                        })}
-
-                        {placeQuery.trim().length > 0 && (
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={highlightedIdx === searchSuggestions.length}
-                            onClick={() => {
-                              setStops((prev) => [
-                                ...prev,
-                                createCustomStop(placeQuery.trim(), nextUid()),
-                              ]);
-                              setPlaceQuery("");
-                              setSearchFocused(false);
-                              setHighlightedIdx(-1);
-                            }}
-                            onMouseEnter={() =>
-                              setHighlightedIdx(searchSuggestions.length)
-                            }
-                            className={`w-full px-3.5 py-3 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                              highlightedIdx === searchSuggestions.length
-                                ? "bg-[#EFEAE0]"
-                                : "bg-[#F6F3EC] hover:bg-[#EFEAE0]/70"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <Plus className="w-4 h-4 text-[#1F4C4C] shrink-0" />
-                              <span className="font-body text-xs sm:text-sm text-[#14120F] truncate">
-                                Add <strong>&ldquo;{placeQuery.trim()}&rdquo;</strong> as custom address / stop
-                              </span>
-                            </div>
-                            <span className="font-mono text-[10px] text-[#1F4C4C] font-bold uppercase shrink-0">
-                              Custom Stop
-                            </span>
-                          </button>
-                        )}
+                        <div className="font-display text-sm font-bold leading-snug mt-0.5 truncate">
+                          {dest.shortName}
+                        </div>
+                        <p
+                          className={`font-body text-[11px] line-clamp-2 mt-0.5 ${
+                            isAdded ? "text-[#F6F3EC]/70" : "text-[#14120F]/70"
+                          }`}
+                        >
+                          {dest.description}
+                        </p>
                       </div>
-                    )}
-                </div>
 
-                {/* Category Filter Tabs */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                  {CATEGORY_TABS.map((cat) => {
-                    const active = activeCategory === cat.id;
-                    return (
                       <button
-                        key={cat.id}
                         type="button"
-                        onClick={() => setActiveCategory(cat.id)}
-                        className={`px-3.5 py-1.5 rounded-full font-mono text-xs whitespace-nowrap transition-all cursor-pointer border ${
-                          active
-                            ? "bg-[#14120F] text-[#E0C068] border-[#B08D3F] font-bold"
-                            : "bg-[#F6F3EC] text-[#14120F]/75 border-[#DCD4C4] hover:border-[#B08D3F]"
+                        disabled={isPickup}
+                        onClick={() => handleAddDestination(dest)}
+                        className={`w-full py-1.5 px-2.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-default ${
+                          isPickup
+                            ? "bg-[#1F4C4C] text-[#F6F3EC]"
+                            : isAdded
+                            ? "bg-[#B08D3F] text-[#14120F] hover:bg-[#E0C068]"
+                            : "bg-[#EFEAE0] text-[#14120F] hover:bg-[#14120F] hover:text-[#E0C068] border border-[#DCD4C4]"
                         }`}
                       >
-                        {cat.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Curated Visual Destination Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[410px] overflow-y-auto pr-1">
-                  {filteredDestinations.map((dest) => {
-                    const isAdded = selectedDestinationIds.has(dest.id);
-                    return (
-                      <div
-                        key={dest.id}
-                        className={`rounded-xl border overflow-hidden transition-all flex items-stretch ${
-                          isAdded
-                            ? "bg-[#14120F] text-[#F6F3EC] border-[#B08D3F] shadow-md"
-                            : "bg-[#F6F3EC] text-[#14120F] border-[#DCD4C4] hover:border-[#B08D3F]"
-                        }`}
-                      >
-                        <div className="relative w-24 min-h-[96px] shrink-0 bg-[#1C1914]">
-                          <Image
-                            src={dest.imageSrc}
-                            alt={dest.imageAlt}
-                            fill
-                            sizes="96px"
-                            className="object-cover"
-                          />
-                        </div>
-
-                        <div className="p-3 flex-1 min-w-0 flex flex-col justify-between gap-2">
-                          <div>
-                            <div
-                              className={`font-mono text-[10px] uppercase tracking-wider truncate ${
-                                isAdded ? "text-[#C9A227]" : "text-[#1F4C4C] font-semibold"
-                              }`}
-                            >
-                              {dest.regionLabel} · {dest.suggestedVisitHours}
-                            </div>
-                            <div className="font-display text-sm font-bold leading-snug mt-0.5 truncate">
-                              {dest.shortName}
-                            </div>
-                            <p
-                              className={`font-body text-[11px] line-clamp-2 mt-0.5 ${
-                                isAdded ? "text-[#F6F3EC]/70" : "text-[#14120F]/70"
-                              }`}
-                            >
-                              {dest.description}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleAddDestination(dest)}
-                            className={`w-full py-1.5 px-2.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                              isAdded
-                                ? "bg-[#B08D3F] text-[#14120F] hover:bg-[#E0C068]"
-                                : "bg-[#EFEAE0] text-[#14120F] hover:bg-[#14120F] hover:text-[#E0C068] border border-[#DCD4C4]"
-                            }`}
-                          >
-                            {isAdded ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>In Route</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>Add Stop</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Step 2: Reorderable Visual Journey Timeline */}
-              <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                      STEP 02 · ARRANGE ROUTE ORDER
-                    </span>
-                    <h2 className="font-display text-2xl font-bold text-[#14120F]">
-                      Your Journey Sequence
-                    </h2>
-                  </div>
-
-                  {/* Round Trip vs One-Way Toggle */}
-                  <div className="inline-flex items-center p-1 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl font-mono text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setIsRoundTrip(true)}
-                      className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                        isRoundTrip
-                          ? "bg-[#14120F] text-[#E0C068]"
-                          : "text-[#14120F]/70 hover:text-[#14120F]"
-                      }`}
-                    >
-                      Round Trip
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsRoundTrip(false)}
-                      className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                        !isRoundTrip
-                          ? "bg-[#14120F] text-[#E0C068]"
-                          : "text-[#14120F]/70 hover:text-[#14120F]"
-                      }`}
-                    >
-                      One-Way
-                    </button>
-                  </div>
-                </div>
-
-                <p className="font-body text-xs text-[#14120F]/70">
-                  Drag handles on desktop or tap the up/down arrows to rearrange stops. First stop is your pickup point.
-                </p>
-
-                <Reorder.Group
-                  axis="y"
-                  values={stops}
-                  onReorder={setStops}
-                  className="space-y-2"
-                >
-                  {stops.map((stop, idx) => {
-                    const nextLeg = summary.legs[idx];
-                    const hasNextOutboundLeg =
-                      idx < stops.length - 1 && nextLeg && !nextLeg.isReturnLeg;
-                    return (
-                      <Reorder.Item
-                        key={stop.uid}
-                        value={stop}
-                        transition={shouldReduceMotion ? { duration: 0 } : undefined}
-                        className="space-y-2"
-                      >
-                        <div className="p-3 sm:p-3.5 bg-[#F6F3EC] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between gap-3 shadow-sm">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className="hidden sm:flex text-[#14120F]/40 hover:text-[#B08D3F] cursor-grab active:cursor-grabbing shrink-0"
-                              title="Drag to reorder"
-                            >
-                              <GripVertical className="w-4 h-4" />
-                            </div>
-
-                            <div
-                              className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
-                                idx === 0
-                                  ? "bg-[#1F4C4C] text-[#F6F3EC] border border-[#B08D3F]"
-                                  : "bg-[#14120F] text-[#E0C068]"
-                              }`}
-                            >
-                              {idx + 1}
-                            </div>
-
-                            {stop.imageSrc ? (
-                              <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-[#DCD4C4] shrink-0">
-                                <Image
-                                  src={stop.imageSrc}
-                                  alt={stop.imageAlt || stop.name}
-                                  fill
-                                  sizes="44px"
-                                  className="object-cover"
-                                />
-                              </div>
-                            ) : (
-                              <div className="w-11 h-11 rounded-lg bg-[#EFEAE0] border border-[#DCD4C4] flex items-center justify-center shrink-0">
-                                <MapPin className="w-4 h-4 text-[#B08D3F]" />
-                              </div>
-                            )}
-
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-display text-sm sm:text-base font-bold text-[#14120F] truncate">
-                                  {stop.name}
-                                </span>
-                                {idx === 0 && (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#1F4C4C]/10 text-[#1F4C4C] font-mono text-[10px] font-bold uppercase shrink-0">
-                                    Start
-                                  </span>
-                                )}
-                              </div>
-                              <div className="font-mono text-[11px] text-[#14120F]/60 truncate">
-                                {stop.regionLabel}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleMoveStop(idx, -1)}
-                              disabled={idx === 0}
-                              aria-label={`Move ${stop.shortName} earlier`}
-                              className="p-2 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                            >
-                              <ArrowUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleMoveStop(idx, 1)}
-                              disabled={idx === stops.length - 1}
-                              aria-label={`Move ${stop.shortName} later`}
-                              className="p-2 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                            >
-                              <ArrowDown className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveStop(stop.uid)}
-                              disabled={stops.length <= 1}
-                              aria-label={`Remove ${stop.shortName}`}
-                              className="p-2 rounded-lg bg-[#EFEAE0] hover:bg-red-100 text-[#14120F]/70 hover:text-red-700 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {hasNextOutboundLeg && (
-                          <div className="ml-6 pl-4 border-l-2 border-dashed border-[#B08D3F]/60 py-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#1F4C4C]">
-                            <Navigation className="w-3 h-3 text-[#B08D3F]" />
-                            {nextLeg.isReliable ? (
-                              <span>
-                                <strong>~{nextLeg.distanceKm} km</strong> · ~{nextLeg.durationLabel}{" "}
-                                <span className="text-[#14120F]/55">({nextLeg.roadCharacter})</span>
-                              </span>
-                            ) : (
-                              <span className="text-[#14120F]/70">{nextLeg.roadCharacter}</span>
-                            )}
-                          </div>
+                        {isPickup ? (
+                          <>
+                            <Flag className="w-3 h-3" />
+                            <span>Pickup Point</span>
+                          </>
+                        ) : isAdded ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>In Route</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add Stop</span>
+                          </>
                         )}
-                      </Reorder.Item>
-                    );
-                  })}
-                </Reorder.Group>
-
-                {isRoundTrip &&
-                  stops.length >= 2 &&
-                  summary.legs[summary.legs.length - 1]?.isReturnLeg && (
-                    <div className="p-3 bg-[#1F4C4C]/10 border border-[#1F4C4C]/30 rounded-xl flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#1F4C4C]">
-                      <span className="flex items-center gap-2 font-bold">
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Return to {stops[0].shortName}</span>
-                      </span>
-                      <span>
-                        {summary.legs[summary.legs.length - 1].isReliable
-                          ? `~${summary.legs[summary.legs.length - 1].distanceKm} km · ~${summary.legs[summary.legs.length - 1].durationLabel}`
-                          : "Confirmed on WhatsApp"}
-                      </span>
+                      </button>
                     </div>
-                  )}
-              </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-              {/* Step 3: Dates, Timing & Preferences */}
-              <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+          {/* STEPS 03 & 04: Journey Sequence + Dates & Preferences */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* STEP 03: Reorderable Journey Sequence (7 cols) */}
+            <div className="lg:col-span-7 bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                    STEP 03 · DATES &amp; PREFERENCES
+                    STEP 03 · ARRANGE ROUTE ORDER
                   </span>
                   <h2 className="font-display text-2xl font-bold text-[#14120F]">
-                    Schedule &amp; Travel Style
+                    Your Journey Sequence
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="planner-from-date"
-                      className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5"
-                    >
-                      Departure Date (From)
-                    </label>
-                    <ModernDatePicker
-                      id="planner-from-date"
-                      value={fromDate}
-                      onChange={setFromDate}
-                      placeholder="Select departure date"
-                      label="Departure Date"
-                      theme="light"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="planner-to-date"
-                      className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5"
-                    >
-                      Return Date (To)
-                    </label>
-                    <ModernDatePicker
-                      id="planner-to-date"
-                      value={toDate}
-                      onChange={setToDate}
-                      minDate={fromDate ? parseDateString(fromDate) : null}
-                      isReturn={true}
-                      placeholder="Select return date"
-                      label="Return Date"
-                      theme="light"
-                    />
-                  </div>
+                <div className="inline-flex items-center p-1 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl font-mono text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setIsRoundTrip(true)}
+                    className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                      isRoundTrip
+                        ? "bg-[#14120F] text-[#E0C068]"
+                        : "text-[#14120F]/70 hover:text-[#14120F]"
+                    }`}
+                  >
+                    Round Trip
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsRoundTrip(false)}
+                    className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                      !isRoundTrip
+                        ? "bg-[#14120F] text-[#E0C068]"
+                        : "text-[#14120F]/70 hover:text-[#14120F]"
+                    }`}
+                  >
+                    One-Way
+                  </button>
                 </div>
+              </div>
 
+              <p className="font-body text-xs text-[#14120F]/70">
+                Stop #1 is your pickup location. Drag handles or tap arrows to rearrange stops cleanly.
+              </p>
+
+              <Reorder.Group
+                axis="y"
+                values={stops}
+                onReorder={setStops}
+                className="space-y-2"
+              >
+                {stops.map((stop, idx) => {
+                  const nextLeg = summary.legs[idx];
+                  const hasNextOutboundLeg =
+                    idx < stops.length - 1 && nextLeg && !nextLeg.isReturnLeg;
+                  return (
+                    <Reorder.Item
+                      key={stop.uid}
+                      value={stop}
+                      transition={shouldReduceMotion ? { duration: 0 } : undefined}
+                      className="space-y-2"
+                    >
+                      <div className="p-3 sm:p-3.5 bg-[#F6F3EC] border border-[#DCD4C4] hover:border-[#B08D3F] rounded-xl flex items-center justify-between gap-3 shadow-sm">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className="hidden sm:flex text-[#14120F]/40 hover:text-[#B08D3F] cursor-grab active:cursor-grabbing shrink-0"
+                            title="Drag to reorder"
+                          >
+                            <GripVertical className="w-4 h-4" />
+                          </div>
+
+                          <div
+                            className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
+                              idx === 0
+                                ? "bg-[#1F4C4C] text-[#F6F3EC] border border-[#B08D3F]"
+                                : "bg-[#14120F] text-[#E0C068]"
+                            }`}
+                          >
+                            {idx + 1}
+                          </div>
+
+                          {stop.imageSrc ? (
+                            <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-[#DCD4C4] shrink-0">
+                              <Image
+                                src={stop.imageSrc}
+                                alt={stop.imageAlt || stop.name}
+                                fill
+                                sizes="44px"
+                                className="object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="w-11 h-11 rounded-lg bg-[#EFEAE0] border border-[#DCD4C4] flex items-center justify-center shrink-0">
+                              <MapPin className="w-4 h-4 text-[#B08D3F]" />
+                            </div>
+                          )}
+
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-display text-sm sm:text-base font-bold text-[#14120F] truncate">
+                                {stop.name}
+                              </span>
+                              {idx === 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-[#1F4C4C] text-[#F6F3EC] font-mono text-[10px] font-bold uppercase shrink-0">
+                                  Pickup
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-mono text-[11px] text-[#14120F]/60 truncate">
+                              {stop.regionLabel}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          {idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleMakePickup(idx)}
+                              title="Set as initial pickup point"
+                              className="hidden sm:inline-flex px-2 py-1 rounded bg-[#EFEAE0] hover:bg-[#1F4C4C] text-[#1F4C4C] hover:text-white font-mono text-[10px] font-bold uppercase transition-colors cursor-pointer mr-1"
+                            >
+                              Make Pickup
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleMoveStop(idx, -1)}
+                            disabled={idx === 0}
+                            aria-label={`Move ${stop.shortName} earlier`}
+                            className="p-2 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveStop(idx, 1)}
+                            disabled={idx === stops.length - 1}
+                            aria-label={`Move ${stop.shortName} later`}
+                            className="p-2 rounded-lg bg-[#EFEAE0] hover:bg-[#B08D3F] text-[#14120F] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveStop(stop.uid)}
+                            disabled={stops.length <= 1}
+                            aria-label={`Remove ${stop.shortName}`}
+                            className="p-2 rounded-lg bg-[#EFEAE0] hover:bg-red-100 text-[#14120F]/70 hover:text-red-700 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {hasNextOutboundLeg && (
+                        <div className="ml-6 pl-4 border-l-2 border-dashed border-[#B08D3F]/60 py-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#1F4C4C]">
+                          <Navigation className="w-3 h-3 text-[#B08D3F]" />
+                          {nextLeg.isReliable ? (
+                            <span>
+                              <strong>~{nextLeg.distanceKm} km</strong> · ~{nextLeg.durationLabel}{" "}
+                              <span className="text-[#14120F]/55">({nextLeg.roadCharacter})</span>
+                            </span>
+                          ) : (
+                            <span className="text-[#14120F]/70">{nextLeg.roadCharacter}</span>
+                          )}
+                        </div>
+                      )}
+                    </Reorder.Item>
+                  );
+                })}
+              </Reorder.Group>
+
+              {isRoundTrip &&
+                stops.length >= 2 &&
+                summary.legs[summary.legs.length - 1]?.isReturnLeg && (
+                  <div className="p-3 bg-[#1F4C4C]/10 border border-[#1F4C4C]/30 rounded-xl flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#1F4C4C]">
+                    <span className="flex items-center gap-2 font-bold">
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Return to {stops[0].shortName}</span>
+                    </span>
+                    <span>
+                      {summary.legs[summary.legs.length - 1].isReliable
+                        ? `~${summary.legs[summary.legs.length - 1].distanceKm} km · ~${summary.legs[summary.legs.length - 1].durationLabel}`
+                        : "Confirmed on WhatsApp"}
+                    </span>
+                  </div>
+                )}
+            </div>
+
+            {/* STEP 04: Dates, Timing & Preferences (5 cols) */}
+            <div className="lg:col-span-5 bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+              <div>
+                <span className="font-mono text-[11px] text-[#1F4C4C] uppercase tracking-wider font-bold block">
+                  STEP 04 · DATES &amp; PREFERENCES
+                </span>
+                <h2 className="font-display text-2xl font-bold text-[#14120F]">
+                  Schedule &amp; Travel Style
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
-                    htmlFor="planner-pickup-time"
+                    htmlFor="planner-from-date"
                     className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5"
                   >
-                    Preferred Pickup Time (Optional)
+                    Departure Date (From)
                   </label>
-                  <ModernTimePicker
-                    id="planner-pickup-time"
-                    value={pickupTime}
-                    onChange={setPickupTime}
+                  <ModernDatePicker
+                    id="planner-from-date"
+                    value={fromDate}
+                    onChange={setFromDate}
+                    placeholder="Select departure"
+                    label="Departure Date"
                     theme="light"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <span className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider">
-                    Journey Pace
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {TRAVEL_STYLES.map((style) => {
-                      const active = travelStyle === style;
-                      return (
-                        <button
-                          key={style}
-                          type="button"
-                          onClick={() => setTravelStyle(style)}
-                          className={`px-3.5 py-2.5 rounded-xl text-left font-body text-xs font-semibold transition-all cursor-pointer border ${
-                            active
-                              ? "bg-[#14120F] text-[#E0C068] border-[#B08D3F]"
-                              : "bg-[#F6F3EC] text-[#14120F]/80 border-[#DCD4C4] hover:border-[#B08D3F]"
-                          }`}
-                        >
-                          {style}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <span className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider">
-                    Special Preferences
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {PREFERENCE_TAGS.map((tag) => {
-                      const active = selectedPrefs.includes(tag);
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => togglePreference(tag)}
-                          className={`px-3 py-1.5 rounded-full font-body text-xs font-medium transition-all cursor-pointer border inline-flex items-center gap-1.5 ${
-                            active
-                              ? "bg-[#1F4C4C] text-[#F6F3EC] border-[#1F4C4C]"
-                              : "bg-[#F6F3EC] text-[#14120F]/80 border-[#DCD4C4] hover:border-[#B08D3F]"
-                          }`}
-                        >
-                          {active && <Check className="w-3 h-3 text-[#E0C068]" />}
-                          <span>{tag}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 <div>
                   <label
-                    htmlFor="planner-notes"
+                    htmlFor="planner-to-date"
                     className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5"
                   >
-                    Additional Notes / Pooja or Flight Timings
+                    Return Date (To)
                   </label>
-                  <textarea
-                    id="planner-notes"
-                    rows={2}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Share specific temple darshan times, hotel pickups, or flight numbers..."
-                    className="w-full px-4 py-2.5 bg-[#F6F3EC] border border-[#DCD4C4] focus:border-[#B08D3F] rounded-lg text-sm font-body text-[#14120F] placeholder:text-stone-400 focus:outline-none resize-none"
+                  <ModernDatePicker
+                    id="planner-to-date"
+                    value={toDate}
+                    onChange={setToDate}
+                    minDate={fromDate ? parseDateString(fromDate) : null}
+                    isReturn={true}
+                    placeholder="Select return"
+                    label="Return Date"
+                    theme="light"
                   />
                 </div>
               </div>
-            </div>
 
-            {/* RIGHT COLUMN (5 cols, sticky): Full-India Interactive Map + Live Route Telemetry */}
-            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-              <TripMapCanvas
-                stops={stops}
-                isRoundTrip={isRoundTrip}
-                summary={summary}
-                onAddDestination={handleAddDestination}
-                onAddPlaceStop={handleAddPlaceStop}
-                onRemoveStop={handleRemoveStop}
-              />
+              <div>
+                <label
+                  htmlFor="planner-pickup-time"
+                  className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5"
+                >
+                  Preferred Pickup Time (Optional)
+                </label>
+                <ModernTimePicker
+                  id="planner-pickup-time"
+                  value={pickupTime}
+                  onChange={setPickupTime}
+                  theme="light"
+                />
+              </div>
 
-              {/* Compact Route Telemetry Strip */}
-              <div className="bg-[#EFEAE0] border border-[#DCD4C4] rounded-2xl p-4 space-y-3 shadow-sm">
-                <div className="grid grid-cols-3 gap-2.5 text-center">
-                  <div className="p-2.5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl">
-                    <div className="font-mono text-[10px] text-[#14120F]/60 uppercase">Stops</div>
-                    <div className="font-display text-lg font-bold text-[#14120F]">
-                      {stops.length}
-                    </div>
-                  </div>
-                  <div className="p-2.5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl">
-                    <div className="font-mono text-[10px] text-[#14120F]/60 uppercase">Est. Dist</div>
-                    <div className="font-display text-lg font-bold text-[#1F4C4C]">
-                      {summary.mappedLegCount > 0
-                        ? `~${summary.totalMappedDistanceKm} km`
-                        : "Custom"}
-                    </div>
-                  </div>
-                  <div className="p-2.5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl">
-                    <div className="font-mono text-[10px] text-[#14120F]/60 uppercase">Drive Time</div>
-                    <div className="font-display text-lg font-bold text-[#14120F]">
-                      {summary.mappedLegCount > 0 ? `~${summary.totalDurationLabel}` : "TBA"}
-                    </div>
-                  </div>
+              <div className="space-y-2">
+                <span className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider">
+                  Journey Pace
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {TRAVEL_STYLES.map((style) => {
+                    const active = travelStyle === style;
+                    return (
+                      <button
+                        key={style}
+                        type="button"
+                        onClick={() => setTravelStyle(style)}
+                        className={`px-3 py-2 rounded-xl text-left font-body text-xs font-semibold transition-all cursor-pointer border ${
+                          active
+                            ? "bg-[#14120F] text-[#E0C068] border-[#B08D3F]"
+                            : "bg-[#F6F3EC] text-[#14120F]/80 border-[#DCD4C4] hover:border-[#B08D3F]"
+                        }`}
+                      >
+                        {style}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <div className="text-xs font-body text-[#14120F]/80 flex items-start gap-2">
-                  <Route className="w-4 h-4 text-[#1F4C4C] shrink-0 mt-0.5" />
-                  <span className="leading-snug">
-                    {stops.map((s) => s.shortName).join(" ➔ ")}
-                    {isRoundTrip && stops.length > 1 ? ` ➔ ${stops[0].shortName}` : ""}
-                  </span>
+              <div className="space-y-2">
+                <span className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider">
+                  Special Preferences
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {PREFERENCE_TAGS.map((tag) => {
+                    const active = selectedPrefs.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => togglePreference(tag)}
+                        className={`px-2.5 py-1 rounded-full font-body text-[11px] font-medium transition-all cursor-pointer border inline-flex items-center gap-1 ${
+                          active
+                            ? "bg-[#1F4C4C] text-[#F6F3EC] border-[#1F4C4C]"
+                            : "bg-[#F6F3EC] text-[#14120F]/80 border-[#DCD4C4] hover:border-[#B08D3F]"
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3 text-[#E0C068]" />}
+                        <span>{tag}</span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="planner-notes"
+                  className="block font-body text-xs font-semibold text-[#1F4C4C] uppercase tracking-wider mb-1.5"
+                >
+                  Additional Notes / Pooja or Flight Timings
+                </label>
+                <textarea
+                  id="planner-notes"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Share specific darshan times, hotel pickups, or flight numbers..."
+                  className="w-full px-4 py-2.5 bg-[#F6F3EC] border border-[#DCD4C4] focus:border-[#B08D3F] rounded-lg text-sm font-body text-[#14120F] placeholder:text-stone-400 focus:outline-none resize-none"
+                />
               </div>
             </div>
           </div>
@@ -1192,7 +1422,7 @@ export default function TripPlannerStudio() {
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#1F4C4C]">
                 <Car className="w-4 h-4 text-[#B08D3F]" />
-                <span>STEP 04 · FIND YOUR PERFECT RIDE</span>
+                <span>STEP 05 · FIND YOUR PERFECT RIDE</span>
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#14120F]">
                 Match the Best Vehicle to Your Trip
@@ -1240,7 +1470,7 @@ export default function TripPlannerStudio() {
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#DCD4C4]">
               <div>
                 <span className="font-mono text-xs text-[#1F4C4C] uppercase tracking-wider font-bold block">
-                  FINAL STEP · ITINERARY MANIFEST
+                  STEP 06 · ITINERARY MANIFEST
                 </span>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#14120F]">
                   Ready to Book Your Route
@@ -1267,12 +1497,10 @@ export default function TripPlannerStudio() {
                   </div>
                   <div className="p-3.5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl">
                     <div className="font-mono text-[10px] text-[#14120F]/60 uppercase">
-                      Est. Distance
+                      {liveMetrics?.source === "osrm" ? "Road Dist" : "Est. Dist"}
                     </div>
                     <div className="font-display text-xl sm:text-2xl font-bold text-[#1F4C4C]">
-                      {summary.mappedLegCount > 0
-                        ? `~${summary.totalMappedDistanceKm} km`
-                        : "Custom"}
+                      {summary.mappedLegCount > 0 ? `~${effectiveDistanceKm} km` : "Custom"}
                     </div>
                   </div>
                   <div className="p-3.5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl">
@@ -1280,7 +1508,7 @@ export default function TripPlannerStudio() {
                       Drive Time
                     </div>
                     <div className="font-display text-xl sm:text-2xl font-bold text-[#14120F]">
-                      {summary.mappedLegCount > 0 ? `~${summary.totalDurationLabel}` : "TBA"}
+                      {summary.mappedLegCount > 0 ? `~${effectiveDurationLabel}` : "TBA"}
                     </div>
                   </div>
                 </div>
@@ -1292,6 +1520,16 @@ export default function TripPlannerStudio() {
                 )}
 
                 <div className="p-4 sm:p-5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl space-y-3 text-sm font-body">
+                  <div className="flex items-start gap-2.5">
+                    <Flag className="w-4 h-4 text-[#1F4C4C] shrink-0 mt-1" />
+                    <div>
+                      <span className="font-semibold text-[#14120F]">Pickup From: </span>
+                      <span className="text-[#14120F]/85">
+                        {stops[0]?.name || "Flexible"}
+                      </span>
+                    </div>
+                  </div>
+
                   <div className="flex items-start gap-2.5">
                     <Route className="w-4 h-4 text-[#1F4C4C] shrink-0 mt-1" />
                     <div>
@@ -1337,14 +1575,14 @@ export default function TripPlannerStudio() {
                 </div>
               </div>
 
-              {/* Right 5 Cols: Contact Info & Dispatch Actions */}
+              {/* Right 5 Cols: Contact Info (Optional) & Dispatch Actions */}
               <div className="lg:col-span-5 bg-[#F6F3EC] border border-[#DCD4C4] rounded-xl p-5 sm:p-6 space-y-4">
                 <div className="space-y-1">
                   <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4C4C]">
                     SEND DIRECTLY TO R RAMESH
                   </div>
                   <p className="font-body text-xs text-[#14120F]/75">
-                    Optional: add your name &amp; contact number, then dispatch your full itinerary directly on WhatsApp or carry it into the enquiry form.
+                    Name &amp; phone are completely optional — you can send your itinerary directly on WhatsApp right away.
                   </p>
                 </div>
 
