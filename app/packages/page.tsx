@@ -85,7 +85,7 @@ export default function PackagesPage() {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
                 href="/plan-trip"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-glass-brass text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-glass-brass text-[#FFE8A3] hover:text-white font-body text-xs font-bold uppercase tracking-wide transition-all"
               >
                 <span>Plan Your Own Trip ➔</span>
               </Link>

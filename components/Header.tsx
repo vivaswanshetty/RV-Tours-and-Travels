@@ -392,7 +392,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => openTripBookingModal()}
-            className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full liquid-glass-brass hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] hover:border-[#E0C068] transition-all duration-200 font-body text-xs font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer"
+            className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full liquid-glass-brass text-[#FFE8A3] hover:text-white transition-all duration-200 font-body text-xs font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer"
           >
             <WhatsAppIcon className="w-4 h-4 shrink-0" withOriginalColor />
             <span>Quick Quote</span>

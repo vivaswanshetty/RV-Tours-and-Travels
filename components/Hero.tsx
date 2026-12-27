@@ -111,7 +111,7 @@ export default function Hero() {
 
           <Link
             href="/fleet#find-your-ride"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl liquid-glass-pill hover:border-[#E0C068] text-xs sm:text-sm font-body font-semibold text-[#F6F3EC] hover:text-[#E0C068] transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl liquid-glass-pill text-xs sm:text-sm font-body font-semibold text-[#F6F3EC] hover:text-white transition-all"
           >
             <Car className="w-4 h-4 text-[#C9A227]" />
             <span>Find Your Perfect Ride</span>
@@ -128,7 +128,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => openTripBookingModal({ destination: "Mangalore Airport (IXE)", interest: "Airport Drop / Pickup" })}
-              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill text-[#F6F3EC]/95 hover:text-white rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
             >
               <Plane className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
               <span>Mangalore Airport (IXE)</span>
@@ -136,7 +136,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => openTripBookingModal({ destination: "Karnataka Temple Circuit", interest: "Karnataka Temple Circuit" })}
-              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill text-[#F6F3EC]/95 hover:text-white rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
             >
               <Compass className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
               <span>Saptha Kshetra Temple Tour</span>
@@ -144,7 +144,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => openTripBookingModal({ destination: "Outstation Karnataka Road Trip", interest: "Custom Outstation Road Trip" })}
-              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill hover:border-[#B08D3F] text-[#F6F3EC]/90 hover:text-[#E0C068] rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 liquid-glass-pill text-[#F6F3EC]/95 hover:text-white rounded-full text-xs sm:text-sm font-body font-medium transition-all hover:scale-105 cursor-pointer"
             >
               <Car className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
               <span>All-Karnataka Outstation</span>

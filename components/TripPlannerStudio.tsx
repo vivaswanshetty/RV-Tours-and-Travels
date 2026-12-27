@@ -964,7 +964,7 @@ export default function TripPlannerStudio() {
                 <button
                   type="button"
                   onClick={handleResetEverything}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#B08D3F] hover:text-[#14120F] uppercase cursor-pointer"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#7A5B18] hover:text-[#14120F] uppercase cursor-pointer transition-colors"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset All Stops &amp; Fields</span>
@@ -1183,7 +1183,7 @@ export default function TripPlannerStudio() {
                     <button
                       type="button"
                       onClick={handleResetEverything}
-                      className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#B08D3F] hover:text-[#14120F] uppercase cursor-pointer"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#7A5B18] hover:text-[#14120F] uppercase cursor-pointer transition-colors"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Reset All</span>

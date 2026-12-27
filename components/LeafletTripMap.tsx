@@ -207,7 +207,6 @@ export default function LeafletTripMap({
   const [clickToAddEnabled, setClickToAddEnabled] = useState(true);
   const [isResolvingClick, setIsResolvingClick] = useState(false);
   const [isFetchingRoute, setIsFetchingRoute] = useState(false);
-  const [inspectedStopUid, setInspectedStopUid] = useState<string | null>(null);
   const [mapZoom, setMapZoom] = useState(7);
   const [roadGeoCoords, setRoadGeoCoords] = useState<[number, number][] | null>(null);
 
@@ -681,9 +680,16 @@ export default function LeafletTripMap({
       });
 
       const marker = L.marker([stop.lat!, stop.lng!], { icon, zIndexOffset: 500 });
+      marker.bindTooltip(
+        `<strong>${escapeHtml(stop.shortName)}</strong> — click again to remove`,
+        {
+          direction: "top",
+          offset: [0, -14],
+        }
+      );
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
-        setInspectedStopUid(stop.uid);
+        callbacksRef.current.onRemoveStop(stop.uid);
       });
       marker.addTo(markersGroup);
     }
@@ -744,10 +750,7 @@ export default function LeafletTripMap({
     }
   }, [mappedStops, stops, isRoundTrip, roadGeoCoords, mapZoom]);
 
-  const inspectedStop =
-    stops.find((s) => s.uid === inspectedStopUid) ??
-    stops[stops.length - 1] ??
-    null;
+  const inspectedStop = stops[stops.length - 1] ?? null;
 
   const googleMapsUrl = buildGoogleMapsRouteUrl(stops, isRoundTrip);
 
@@ -889,7 +892,7 @@ export default function LeafletTripMap({
             <button
               type="button"
               onClick={() => onRemoveStop(inspectedStop.uid)}
-              className="p-2 rounded-lg liquid-glass-pill hover:border-red-400/60 text-[#F6F3EC]/70 hover:text-red-300 transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-lg liquid-glass-pill text-[#F6F3EC]/85 hover:text-white hover:border-red-400/80 transition-colors cursor-pointer shrink-0"
               title={`Remove ${inspectedStop.shortName}`}
               aria-label={`Remove ${inspectedStop.shortName}`}
             >
@@ -929,7 +932,7 @@ export default function LeafletTripMap({
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-pill hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-[#B08D3F]/75 font-bold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass-pill text-[#F6F3EC] hover:text-white border-[#B08D3F]/75 font-bold transition-all whitespace-nowrap"
             >
               <span>Open in Google Maps</span>
               <ExternalLink className="w-3.5 h-3.5" />

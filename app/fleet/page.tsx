@@ -83,7 +83,7 @@ export default function FleetPage() {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <a
                 href="#find-your-ride"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-glass-brass text-[#14120F] font-body text-xs font-bold uppercase tracking-wide transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-glass-brass text-[#FFE8A3] hover:text-white font-body text-xs font-bold uppercase tracking-wide transition-all"
               >
                 <span>Find Your Perfect Ride ↓</span>
               </a>

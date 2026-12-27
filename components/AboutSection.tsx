@@ -174,7 +174,7 @@ export default function AboutSection() {
 
               <a
                 href={`tel:${BUSINESS_INFO.phoneClean}`}
-                className="inline-flex items-center gap-2 px-4 py-3 liquid-glass-paper hover:bg-[#E5DFD1]/85 text-[#14120F] hover:text-[#B08D3F] hover:border-[#B08D3F] rounded-xl font-body text-xs font-bold uppercase tracking-wide transition-all"
+                className="inline-flex items-center gap-2 px-4 py-3 liquid-glass-paper text-[#14120F] hover:border-[#B08D3F] hover:shadow-md rounded-xl font-body text-xs font-bold uppercase tracking-wide transition-all"
               >
                 <PhoneCall className="w-3.5 h-3.5 text-[#1F4C4C]" />
                 <span>Call: {BUSINESS_INFO.phoneDisplay}</span>
