@@ -432,7 +432,7 @@ export default function VehicleRecommender({
               >
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   {/* Vehicle Photo Stage (Full 16:9 Uncropped View) */}
-                  <div className="md:col-span-6 bg-[#0D0B09]/95 border-b md:border-b-0 md:border-r border-[#383229]/80 flex flex-col justify-between p-3 sm:p-4">
+                  <div className="md:col-span-6 min-w-0 bg-[#0D0B09]/95 border-b md:border-b-0 md:border-r border-[#383229]/80 flex flex-col justify-between p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-2 pb-2">
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-[11px] font-mono font-bold text-[#E0C068] uppercase tracking-wider">
                         <Award className="w-3.5 h-3.5 text-[#C9A227]" />
@@ -457,7 +457,7 @@ export default function VehicleRecommender({
                   </div>
 
                   {/* Match Breakdown */}
-                  <div className="md:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                  <div className="md:col-span-6 min-w-0 p-5 sm:p-6 flex flex-col justify-between space-y-5">
                     <div className="space-y-3.5">
                       <div>
                         <div className="font-mono text-[11px] text-[#C9A227] uppercase tracking-wider font-semibold">
@@ -544,11 +544,11 @@ export default function VehicleRecommender({
 
                     {/* Action Buttons in Standalone Mode */}
                     {!isEmbedded && (
-                      <div className="pt-4 border-t border-[#383229] flex flex-col sm:flex-row gap-2.5">
+                      <div className="pt-4 border-t border-[#383229] flex flex-wrap gap-2.5">
                         <button
                           type="button"
                           onClick={handleBookModal}
-                          className="flex-1 h-11 px-4 rounded-lg bg-[#181510] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-2 border-[#B08D3F] hover:border-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md whitespace-nowrap"
+                          className="flex-1 min-w-[185px] min-h-[44px] py-2.5 px-4 rounded-lg bg-[#181510] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] border-2 border-[#B08D3F] hover:border-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md text-center"
                         >
                           <WhatsAppIcon className="w-4 h-4 shrink-0" withOriginalColor />
                           <span>Book Recommended Ride</span>
@@ -557,10 +557,10 @@ export default function VehicleRecommender({
                         <button
                           type="button"
                           onClick={handlePrefillContact}
-                          className="h-11 px-4 rounded-lg bg-[#1C1914] hover:bg-[#23201A] border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC] hover:text-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                          className="flex-1 min-w-[135px] min-h-[44px] py-2.5 px-4 rounded-lg bg-[#1C1914] hover:bg-[#23201A] border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC] hover:text-[#E0C068] font-body text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
                         >
                           <span>Enquiry Form</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       </div>
                     )}
