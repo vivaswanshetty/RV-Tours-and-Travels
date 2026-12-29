@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 
@@ -42,13 +43,13 @@ export default function GlobalError({
               <span>Reload Application</span>
             </button>
 
-            <a
+            <Link
               href="/"
               className="w-full sm:w-auto px-5 py-2.5 bg-[#14120F] border border-[#383229] hover:border-[#B08D3F] text-[#F6F3EC] rounded text-xs font-mono uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
             >
               <Home className="w-4 h-4" />
               <span>Home</span>
-            </a>
+            </Link>
           </div>
         </div>
       </body>

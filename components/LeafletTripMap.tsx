@@ -19,6 +19,7 @@ import {
   TRIP_DESTINATIONS,
   SEARCHABLE_INDIA_PLACES,
   buildGoogleMapsRouteUrl,
+  buildMappedRouteKey,
   searchablePlaceToStop,
   formatDuration,
   type ItineraryStop,
@@ -26,9 +27,18 @@ import {
   type TripDestination,
 } from "@/lib/trip-planner";
 
-export interface LiveRouteMetrics {
+export interface LiveRouteLeg {
   distanceKm: number;
+  durationMinutes: number;
   durationLabel: string;
+}
+
+export interface LiveRouteMetrics {
+  routeKey: string;
+  distanceKm: number;
+  durationMinutes: number;
+  durationLabel: string;
+  legs: LiveRouteLeg[];
   source: "osrm" | "estimated";
 }
 
@@ -472,6 +482,11 @@ export default function LeafletTripMap({
       ? [...mappedStops, mappedStops[0]]
       : mappedStops;
 
+    const routeKey = buildMappedRouteKey(
+      mappedStops.map((m) => m.stop),
+      isRoundTrip
+    );
+
     const coordParam = ordered
       .map((m) => `${m.stop.lng!.toFixed(5)},${m.stop.lat!.toFixed(5)}`)
       .join(";");
@@ -492,11 +507,35 @@ export default function LeafletTripMap({
             ([lng, lat]: [number, number]) => [lat, lng]
           );
           setRoadGeoCoords(latLngs);
-          const distKm = Math.max(1, Math.round(route.distance / 1000));
-          const mins = Math.max(10, Math.round(route.duration / 60));
+          const rawLegs: { distance?: number; duration?: number }[] = Array.isArray(route.legs)
+            ? route.legs
+            : [];
+          const legs: LiveRouteLeg[] =
+            rawLegs.length === ordered.length - 1
+              ? rawLegs.map((leg) => {
+                  const distanceKm = Math.max(1, Math.round((leg.distance ?? 0) / 1000));
+                  const durationMinutes = Math.max(1, Math.round((leg.duration ?? 0) / 60));
+                  return {
+                    distanceKm,
+                    durationMinutes,
+                    durationLabel: formatDuration(durationMinutes),
+                  };
+                })
+              : [];
+          const distKm =
+            legs.length > 0
+              ? legs.reduce((acc, l) => acc + l.distanceKm, 0)
+              : Math.max(1, Math.round(route.distance / 1000));
+          const mins =
+            legs.length > 0
+              ? legs.reduce((acc, l) => acc + l.durationMinutes, 0)
+              : Math.max(1, Math.round(route.duration / 60));
           callbacksRef.current.onLiveMetricsChange?.({
+            routeKey,
             distanceKm: distKm,
+            durationMinutes: mins,
             durationLabel: formatDuration(mins),
+            legs,
             source: "osrm",
           });
         } else {

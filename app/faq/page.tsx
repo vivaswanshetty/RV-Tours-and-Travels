@@ -171,7 +171,7 @@ export default function FaqPage() {
             <div className="lg:col-span-8 space-y-4">
               {filteredFaqs.length === 0 ? (
                 <div className="p-8 liquid-glass-paper rounded-2xl text-center space-y-3 font-mono text-sm text-[#14120F]/70">
-                  <p>No questions matched your search query "{searchQuery}".</p>
+                  <p>No questions matched your search query &ldquo;{searchQuery}&rdquo;.</p>
                   <button
                     type="button"
                     onClick={() => {

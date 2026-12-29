@@ -497,7 +497,7 @@ export default function VehicleRecommender({
                             <div className="flex items-center justify-between font-mono text-[11px] text-[#F6F3EC]/80">
                               <span>Cabin Seating</span>
                               <span className="text-[#E0C068] font-bold">
-                                {passengers}/{activeEval.vehicle.maxPassengers}
+                                {passengers}/{activeEval.variantMaxPassengers}
                               </span>
                             </div>
                             <div className="h-2 rounded-full bg-[#2E2922] overflow-hidden">

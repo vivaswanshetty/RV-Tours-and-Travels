@@ -613,7 +613,7 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
 }
 
 export function formatDuration(totalMinutes: number): string {
-  const mins = Math.max(10, Math.round(totalMinutes));
+  const mins = Math.max(1, Math.round(totalMinutes));
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   if (h === 0) return `${m} min`;
@@ -734,6 +734,17 @@ export function calculateItinerarySummary(
     hasGhatTerrain,
     allLegsReliable: unmappedLegCount === 0,
   };
+}
+
+export function buildMappedRouteKey(stops: ItineraryStop[], isRoundTrip: boolean): string {
+  const mapped = stops.filter(
+    (s) => typeof s.lat === "number" && typeof s.lng === "number"
+  );
+  if (mapped.length < 2) return "";
+  const seq = isRoundTrip ? [...mapped, mapped[0]] : mapped;
+  return `${isRoundTrip ? "RT" : "OW"}:${seq
+    .map((s) => `${s.lat!.toFixed(5)},${s.lng!.toFixed(5)}`)
+    .join(";")}`;
 }
 
 export function destinationToStop(dest: TripDestination, uidSuffix: string): ItineraryStop {

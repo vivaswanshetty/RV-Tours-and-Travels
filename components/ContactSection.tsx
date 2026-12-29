@@ -44,6 +44,8 @@ interface EnquiryHistoryItem {
   createdAt: string;
 }
 
+const createBookingRefCode = () => `RV-${Date.now().toString().slice(-6)}`;
+
 export const getTravelDatesSummary = (from?: string, to?: string, fallback?: string) => {
   if (from && to) {
     return from === to ? `${from} (Same Day Return)` : `${from} to ${to}`;
@@ -79,35 +81,42 @@ export default function ContactSection() {
   const [prefillSource, setPrefillSource] = useState<"ride-finder" | "trip-planner" | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("rv_trip_enquiry_history");
-      if (saved) {
-        setHistory(JSON.parse(saved));
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = localStorage.getItem("rv_trip_enquiry_history");
+        if (saved) {
+          setHistory(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error("Failed to load enquiry history:", e);
       }
-    } catch (e) {
-      console.error("Failed to load enquiry history:", e);
-    }
 
-    const draft = loadTripBookingDraft();
-    if (draft) {
-      setFormData((prev) => ({
-        ...prev,
-        serviceType: draft.serviceType || prev.serviceType,
-        vehicleType: draft.vehicleType || prev.vehicleType,
-        members: draft.members || prev.members,
-        tripDays: draft.tripDays || prev.tripDays,
-        pickupLocation: draft.pickupLocation || prev.pickupLocation,
-        destination: draft.destination || prev.destination,
-        fromDate: draft.fromDate || prev.fromDate,
-        toDate: draft.toDate || prev.toDate,
-        pickupTime: draft.pickupTime || prev.pickupTime,
-        message: draft.message || prev.message,
-      }));
-      setPrefillSource(draft.source);
-      setActiveTab("form");
-      setSubmitted(false);
-      clearTripBookingDraft();
-    }
+      const draft = loadTripBookingDraft();
+      if (draft) {
+        setFormData((prev) => ({
+          ...prev,
+          serviceType: draft.serviceType || prev.serviceType,
+          vehicleType: draft.vehicleType || prev.vehicleType,
+          members: draft.members || prev.members,
+          tripDays: draft.tripDays || prev.tripDays,
+          pickupLocation: draft.pickupLocation || prev.pickupLocation,
+          destination: draft.destination || prev.destination,
+          fromDate: draft.fromDate || prev.fromDate,
+          toDate: draft.toDate || prev.toDate,
+          pickupTime: draft.pickupTime || prev.pickupTime,
+          message: draft.message || prev.message,
+        }));
+        setPrefillSource(draft.source);
+        setActiveTab("form");
+        setSubmitted(false);
+        clearTripBookingDraft();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const clearHistory = () => {
@@ -166,7 +175,7 @@ export default function ContactSection() {
   };
 
   const buildWhatsAppUrl = (code?: string) => {
-    const activeRef = code || refCode || `RV-${Date.now().toString().slice(-6)}`;
+    const activeRef = code || refCode || "RV-PENDING";
     return buildCustomWhatsAppUrl({
       ...formData,
       refCode: activeRef,
@@ -178,7 +187,7 @@ export default function ContactSection() {
     setIsSubmitting(true);
     setErrorMessage("");
 
-    const code = `RV-${Date.now().toString().slice(-6)}`;
+    const code = createBookingRefCode();
     setRefCode(code);
 
     const now = new Date();
@@ -244,7 +253,7 @@ export default function ContactSection() {
     const newWindow = window.open(whatsappUrl, "_blank");
     if (!newWindow || newWindow.closed || typeof newWindow.closed === "undefined") {
       // If popup was blocked by browser, redirect current window
-      window.location.href = whatsappUrl;
+      window.location.assign(whatsappUrl);
     }
 
     setSubmitted(true);
@@ -484,7 +493,9 @@ export default function ContactSection() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-body text-xs text-[#14120F]/90">
                               <div>
-                                <span className="text-[#1F4C4C] font-semibold">Passenger:</span> {item.name} ({item.phone})
+                                <span className="text-[#1F4C4C] font-semibold">Passenger:</span>{" "}
+                                {item.name.trim() || "Guest"}
+                                {item.phone.trim() ? ` (${item.phone.trim()})` : ""}
                               </div>
                               <div>
                                 <span className="text-[#1F4C4C] font-semibold">Service:</span> {item.serviceType}
@@ -578,11 +589,22 @@ export default function ContactSection() {
                   </div>
 
                   <p className="font-body text-sm text-[#14120F]/80 max-w-md mx-auto leading-relaxed font-light">
-                    Thank you, <strong className="text-[#14120F]">{formData.name}</strong>. Your trip details have been pre-filled. If WhatsApp did not open automatically, click the button below to send your enquiry directly to proprietor <strong>R Ramesh</strong>.
+                    {formData.name.trim() ? (
+                      <>
+                        Thank you, <strong className="text-[#14120F]">{formData.name.trim()}</strong>.{" "}
+                      </>
+                    ) : (
+                      <>Thank you! </>
+                    )}
+                    Your trip details have been pre-filled. If WhatsApp did not open automatically, click the button below to send your enquiry directly to proprietor <strong>R Ramesh</strong>.
                   </p>
 
                   <div className="p-4 bg-[#EFEAE0] border border-[#DCD4C4] rounded-lg font-body text-xs text-left max-w-md mx-auto space-y-1.5 text-[#14120F]/85">
-                    <div><span className="text-[#1F4C4C] font-semibold">NAME:</span> {formData.name} ({formData.phone})</div>
+                    <div>
+                      <span className="text-[#1F4C4C] font-semibold">NAME:</span>{" "}
+                      {formData.name.trim() || "Guest"}
+                      {formData.phone.trim() ? ` (${formData.phone.trim()})` : ""}
+                    </div>
                     <div><span className="text-[#1F4C4C] font-semibold">SERVICE:</span> {formData.serviceType}</div>
                     <div><span className="text-[#1F4C4C] font-semibold">ROUTE:</span> {formData.pickupLocation || "Udupi / Manipal"} ➔ {formData.destination || "As requested"}</div>
                     <div><span className="text-[#1F4C4C] font-semibold">VEHICLE:</span> {formData.vehicleType || "As Discussed / Advise"}</div>
@@ -843,7 +865,17 @@ export default function ContactSection() {
                       <ModernDatePicker
                         id="fromDate"
                         value={formData.fromDate}
-                        onChange={(val) => setFormData({ ...formData, fromDate: val })}
+                        onChange={(val) =>
+                          setFormData((prev) => {
+                            const from = val ? parseDateString(val) : null;
+                            const to = prev.toDate ? parseDateString(prev.toDate) : null;
+                            return {
+                              ...prev,
+                              fromDate: val,
+                              toDate: from && to && from > to ? "" : prev.toDate,
+                            };
+                          })
+                        }
                         placeholder="Select departure date"
                         label="Departure Date"
                         theme="light"

@@ -21,13 +21,9 @@ export async function POST(request: Request) {
       message,
     } = body;
 
-    // Basic Validation
-    if (!name || !phone) {
-      return NextResponse.json(
-        { success: false, message: "Name and Phone number are required fields." },
-        { status: 400 }
-      );
-    }
+    // Name & Phone are optional in UI forms, so default gracefully without failing background logs
+    const cleanName = typeof name === "string" && name.trim() ? name.trim() : "Guest Enquiry";
+    const cleanPhone = typeof phone === "string" && phone.trim() ? phone.trim() : "Via WhatsApp";
 
     // Generate Booking Reference Code
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -45,12 +41,12 @@ export async function POST(request: Request) {
     // Payload for Web3Forms or Email Relay
     const emailPayload = {
       access_key: process.env.WEB3FORMS_ACCESS_KEY || "YOUR_ACCESS_KEY_HERE",
-      subject: `New Trip Enquiry [${refCode}] from ${name} - RV Tours & Travels`,
+      subject: `New Trip Enquiry [${refCode}] from ${cleanName} - RV Tours & Travels`,
       from_name: "RV Tours & Travels Website",
       to_email: BUSINESS_INFO.email,
       ref_code: refCode,
-      name: name.trim(),
-      phone: phone.trim(),
+      name: cleanName,
+      phone: cleanPhone,
       service_type: serviceType || "General Enquiry",
       vehicle_preference: vehicleType || "Not Specified",
       number_of_members: members || "Not Specified",
@@ -90,10 +86,10 @@ export async function POST(request: Request) {
     // Server-side Log for immediate receipt & verification
     console.log("==========================================");
     console.log(`[BOOKING ENQUIRY RECEIVED] Ref: ${refCode}`);
-    console.log(`Passenger: ${name} (${phone})`);
-    console.log(`Service: ${serviceType} | Vehicle: ${vehicleType}`);
+    console.log(`Passenger: ${cleanName} (${cleanPhone})`);
+    console.log(`Service: ${emailPayload.service_type} | Vehicle: ${emailPayload.vehicle_preference}`);
     console.log(`Members: ${members || "N/A"} | Duration: ${tripDays || "N/A"}`);
-    console.log(`Route: ${pickupLocation} -> ${destination} on ${travelDate}`);
+    console.log(`Route: ${emailPayload.pickup_location} -> ${emailPayload.destination} on ${computedDates}`);
     console.log(`Message: ${message || "N/A"}`);
     console.log(`Destination Dispatch: ${BUSINESS_INFO.email}`);
     console.log("==========================================");

@@ -27,10 +27,12 @@ import {
 } from "lucide-react";
 import {
   TRIP_DESTINATIONS,
+  SEARCHABLE_INDIA_PLACES,
   PRESET_ITINERARIES,
   TRAVEL_STYLES,
   PREFERENCE_TAGS,
   calculateItinerarySummary,
+  buildMappedRouteKey,
   destinationToStop,
   createCustomStop,
   searchablePlaceToStop,
@@ -520,15 +522,42 @@ export default function TripPlannerStudio() {
     [stops, isRoundTrip]
   );
 
-  // Use live OSRM road metrics when all stops are mapped and OSRM responded; otherwise fallback seamlessly
-  const effectiveDistanceKm =
-    liveMetrics && summary.allLegsReliable
-      ? liveMetrics.distanceKm
-      : summary.totalMappedDistanceKm;
-  const effectiveDurationLabel =
-    liveMetrics && summary.allLegsReliable
-      ? liveMetrics.durationLabel
-      : summary.totalDurationLabel;
+  const currentRouteKey = useMemo(
+    () => buildMappedRouteKey(stops, isRoundTrip),
+    [stops, isRoundTrip]
+  );
+
+  const hasLiveRoadMetrics = Boolean(
+    liveMetrics &&
+      liveMetrics.routeKey === currentRouteKey &&
+      summary.allLegsReliable &&
+      liveMetrics.legs.length === summary.legs.length
+  );
+
+  // Use synchronized per-leg OSRM metrics when all stops are mapped and current route matches; otherwise fallback seamlessly
+  const effectiveSummary = useMemo(() => {
+    if (!hasLiveRoadMetrics || !liveMetrics) return summary;
+    const syncedLegs = summary.legs.map((leg, i) => {
+      const liveLeg = liveMetrics.legs[i];
+      if (!liveLeg) return leg;
+      return {
+        ...leg,
+        distanceKm: liveLeg.distanceKm,
+        durationMinutes: liveLeg.durationMinutes,
+        durationLabel: liveLeg.durationLabel,
+      };
+    });
+    return {
+      ...summary,
+      legs: syncedLegs,
+      totalMappedDistanceKm: liveMetrics.distanceKm,
+      totalMappedDurationMinutes: liveMetrics.durationMinutes,
+      totalDurationLabel: liveMetrics.durationLabel,
+    };
+  }, [summary, hasLiveRoadMetrics, liveMetrics]);
+
+  const effectiveDistanceKm = effectiveSummary.totalMappedDistanceKm;
+  const effectiveDurationLabel = effectiveSummary.totalDurationLabel;
 
   const rideResult = useMemo(
     () =>
@@ -575,7 +604,7 @@ export default function TripPlannerStudio() {
       setPickupStop(destinationToStop(curated, `pickup-${nextUid()}`));
       return;
     }
-    const found = searchIndianPlaces(id, 5).find((p) => p.id === id);
+    const found = SEARCHABLE_INDIA_PLACES.find((p) => p.id === id);
     if (found) {
       setPickupStop(searchablePlaceToStop(found, `pickup-${nextUid()}`));
     }
@@ -676,6 +705,17 @@ export default function TripPlannerStudio() {
     setResetCount((c) => c + 1);
   };
 
+  const handleFromDateChange = (val: string) => {
+    setFromDate(val);
+    if (val && toDate) {
+      const from = parseDateString(val);
+      const to = parseDateString(toDate);
+      if (from && to && from > to) {
+        setToDate("");
+      }
+    }
+  };
+
   const togglePreference = (pref: string) => {
     setSelectedPrefs((prev) =>
       prev.includes(pref) ? prev.filter((p) => p !== pref) : [...prev, pref]
@@ -690,15 +730,6 @@ export default function TripPlannerStudio() {
   const selectedDestinationIds = useMemo(
     () => new Set(stops.map((s) => s.destinationId).filter(Boolean)),
     [stops]
-  );
-
-  const effectiveSummary = useMemo(
-    () => ({
-      ...summary,
-      totalMappedDistanceKm: effectiveDistanceKm,
-      totalDurationLabel: effectiveDurationLabel,
-    }),
-    [summary, effectiveDistanceKm, effectiveDurationLabel]
   );
 
   const buildItineraryNotesBlock = () => {
@@ -1208,7 +1239,7 @@ export default function TripPlannerStudio() {
                     className="space-y-2"
                   >
                     {stops.map((stop, idx) => {
-                      const nextLeg = summary.legs[idx];
+                      const nextLeg = effectiveSummary.legs[idx];
                       const hasNextOutboundLeg =
                         idx < stops.length - 1 && nextLeg && !nextLeg.isReturnLeg;
                       return (
@@ -1331,15 +1362,15 @@ export default function TripPlannerStudio() {
 
                 {isRoundTrip &&
                   stops.length >= 2 &&
-                  summary.legs[summary.legs.length - 1]?.isReturnLeg && (
+                  effectiveSummary.legs[effectiveSummary.legs.length - 1]?.isReturnLeg && (
                     <div className="p-3 bg-[#1F4C4C]/10 border border-[#1F4C4C]/30 rounded-xl flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#1F4C4C]">
                       <span className="flex items-center gap-2 font-bold">
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Return to {stops[0].shortName}</span>
                       </span>
                       <span>
-                        {summary.legs[summary.legs.length - 1].isReliable
-                          ? `~${summary.legs[summary.legs.length - 1].distanceKm} km · ~${summary.legs[summary.legs.length - 1].durationLabel}`
+                        {effectiveSummary.legs[effectiveSummary.legs.length - 1].isReliable
+                          ? `~${effectiveSummary.legs[effectiveSummary.legs.length - 1].distanceKm} km · ~${effectiveSummary.legs[effectiveSummary.legs.length - 1].durationLabel}`
                           : "Confirmed on WhatsApp"}
                       </span>
                     </div>
@@ -1366,7 +1397,7 @@ export default function TripPlannerStudio() {
                   {summary.mappedLegCount > 0 && (
                     <span>
                       · ~{effectiveDistanceKm} km · ~{effectiveDurationLabel}
-                      {liveMetrics?.source === "osrm" ? " (Road)" : ""}
+                      {hasLiveRoadMetrics ? " (Road)" : ""}
                     </span>
                   )}
                 </div>
@@ -1451,7 +1482,7 @@ export default function TripPlannerStudio() {
                     <ModernDatePicker
                       id="planner-from-date"
                       value={fromDate}
-                      onChange={setFromDate}
+                      onChange={handleFromDateChange}
                       placeholder="Select departure"
                       label="Departure Date"
                       theme="light"

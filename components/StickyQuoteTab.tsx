@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Compass } from "lucide-react";
 import { saveTripBookingDraft } from "@/lib/trip-planner";
+import { mapFleetIdToFormSelectValue } from "@/lib/vehicle-recommender";
 
 export interface TripModalOpenDetail {
   interest?: string;
@@ -28,13 +29,13 @@ function normalizeVehicleForContactForm(raw?: string): string {
   if (!raw) return "";
   const lower = raw.toLowerCase();
   if (lower.includes("sedan") || lower.includes("etios") || lower.includes("dzire")) {
-    return "Comfort Sedan (Dzire / Etios)";
+    return mapFleetIdToFormSelectValue("sedan");
   }
   if (lower.includes("suv") || lower.includes("muv") || lower.includes("innova") || lower.includes("ertiga")) {
-    return "Premium SUV / MUV (Innova Crysta / Ertiga)";
+    return mapFleetIdToFormSelectValue("suv");
   }
   if (lower.includes("tempo") || lower.includes("traveller") || lower.includes("12")) {
-    return "Tempo Traveller (12-20 Seater Executive)";
+    return mapFleetIdToFormSelectValue("tempo-traveller");
   }
   return "Advise me based on group";
 }
@@ -43,10 +44,21 @@ function normalizeServiceTypeForContactForm(raw?: string): string {
   if (!raw) return "Custom Tour Package";
   const lower = raw.toLowerCase();
   if (lower.includes("airport")) return "Airport Drop / Pickup";
-  if (lower.includes("temple") || lower.includes("kshetra")) return "Karnataka Temple Circuit";
-  if (lower.includes("goa")) return "Goa Coastal Tour";
-  if (lower.includes("kerala") || lower.includes("mysuru") || lower.includes("coorg")) {
-    return "Kerala / Mysuru / Coorg Tour";
+  if (lower.includes("temple") || lower.includes("kshetra") || lower.includes("pilgrim")) {
+    return "Temple Circuit / Pilgrimage Package";
+  }
+  if (lower.includes("local") || lower.includes("udupi") || lower.includes("manipal")) {
+    return "Local Udupi & Manipal Sightseeing";
+  }
+  if (
+    lower.includes("karnataka") ||
+    lower.includes("outstation") ||
+    lower.includes("goa") ||
+    lower.includes("kerala") ||
+    lower.includes("mysuru") ||
+    lower.includes("coorg")
+  ) {
+    return "All-Karnataka Outstation Trip";
   }
   return "Custom Tour Package";
 }

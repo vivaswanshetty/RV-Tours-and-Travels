@@ -138,4 +138,94 @@ const ootyStop = searchablePlaceToStop(ootyMatches[0], "t1");
 assert.ok(typeof ootyStop.lat === "number" && typeof ootyStop.lng === "number");
 assert.ok(SEARCHABLE_INDIA_PLACES.length >= 30);
 
+// 5. Regression tests from pre-submission audit
+const { formatDuration, buildMappedRouteKey, destinationToStop: toDestStop } = await import(
+  "../lib/trip-planner.ts"
+);
+const { mapFleetIdToFormSelectValue } = await import("../lib/vehicle-recommender.ts");
+
+// Bug #2: Tempo Traveller seating denominator must match selected variant (12 / 17 / 20)
+const tempo12For4 = recommendVehicle({
+  passengers: 4,
+  luggageCount: 10,
+  luggageSize: "large",
+});
+assert.strictEqual(tempo12For4.primary.vehicle.id, "tempo-traveller");
+assert.strictEqual(tempo12For4.primary.variantLabel, "12-Seater Executive");
+assert.strictEqual(tempo12For4.primary.variantMaxPassengers, 12);
+assert.strictEqual(tempo12For4.primary.passengerUtilizationPct, 33);
+
+const tempo17For14 = recommendVehicle({
+  passengers: 14,
+  luggageCount: 8,
+  luggageSize: "medium",
+});
+assert.strictEqual(tempo17For14.primary.variantLabel, "17-Seater Executive");
+assert.strictEqual(tempo17For14.primary.variantMaxPassengers, 17);
+assert.strictEqual(tempo17For14.primary.passengerUtilizationPct, 82);
+
+const tempo20For19 = recommendVehicle({
+  passengers: 19,
+  luggageCount: 10,
+  luggageSize: "medium",
+});
+assert.strictEqual(tempo20For19.primary.variantLabel, "20-Seater Coach");
+assert.strictEqual(tempo20For19.primary.variantMaxPassengers, 20);
+assert.strictEqual(tempo20For19.primary.passengerUtilizationPct, 95);
+
+// Bug #1: Sub-10 minute formatting & segment sum === total duration/distance invariant
+assert.strictEqual(formatDuration(3), "3 min");
+assert.strictEqual(formatDuration(8), "8 min");
+
+const sampleIds = ["udupi", "kollur", "murudeshwar", "gokarna"];
+const sampleStops = sampleIds.map((id, i) => {
+  const dest = TRIP_DESTINATIONS.find((d) => d.id === id);
+  assert.ok(dest, `Expected destination ${id}`);
+  return toDestStop(dest, `audit-${i}`);
+});
+
+for (const roundTrip of [true, false]) {
+  const auditSummary = calculateItinerarySummary(sampleStops, roundTrip);
+  const legKmSum = auditSummary.legs.reduce((sum, l) => sum + (l.distanceKm ?? 0), 0);
+  const legMinSum = auditSummary.legs.reduce((sum, l) => sum + (l.durationMinutes ?? 0), 0);
+  assert.strictEqual(legKmSum, auditSummary.totalMappedDistanceKm);
+  assert.strictEqual(legMinSum, auditSummary.totalMappedDurationMinutes);
+  assert.strictEqual(formatDuration(legMinSum), auditSummary.totalDurationLabel);
+}
+
+const rtKey = buildMappedRouteKey(sampleStops, true);
+const owKey = buildMappedRouteKey(sampleStops, false);
+assert.ok(rtKey.startsWith("RT:") && owKey.startsWith("OW:"));
+assert.notStrictEqual(rtKey, owKey);
+
+// Bug #3: All Popular Pickup chips resolve cleanly (including Mangalore City)
+for (const chipId of [
+  "udupi",
+  "manipal",
+  "mangalore-ixe",
+  "mangalore-city",
+  "kundapura",
+  "bengaluru",
+  "goa",
+]) {
+  const found =
+    TRIP_DESTINATIONS.find((d) => d.id === chipId) ||
+    SEARCHABLE_INDIA_PLACES.find((p) => p.id === chipId);
+  assert.ok(found, `Popular pickup chip '${chipId}' must resolve`);
+}
+
+// Bug #5: Form select value options stay aligned with ContactSection <select>
+assert.strictEqual(
+  mapFleetIdToFormSelectValue("sedan"),
+  "Comfort Sedan (Dzire / Etios) — 1-4 Pax"
+);
+assert.strictEqual(
+  mapFleetIdToFormSelectValue("suv"),
+  "Premium SUV / MUV (Innova / Ertiga) — 6-7 Pax"
+);
+assert.strictEqual(
+  mapFleetIdToFormSelectValue("tempo-traveller"),
+  "Tempo Traveller — 12-20 Pax"
+);
+
 console.log("All vehicle-recommender, search autocomplete & trip-planner self-checks passed!");

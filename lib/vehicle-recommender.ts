@@ -130,6 +130,7 @@ export type FitStatus = "ideal" | "tight" | "exceeds";
 export interface VehicleEvaluation {
   vehicle: FleetCapacityConfigItem;
   variantLabel: string;
+  variantMaxPassengers: number;
   fits: boolean;
   fitStatus: FitStatus;
   requiresRoofCarrier: boolean;
@@ -156,12 +157,13 @@ export interface VehicleRecommendationResult {
   luggageSummaryLabel: string;
 }
 
-function getTempoVariantLabel(passengers: number): string {
+function getTempoVariant(passengers: number): { maxPax: number; label: string } {
   const variants = FLEET_CAPACITY_CONFIG["tempo-traveller"].variants ?? [];
   for (const v of variants) {
-    if (passengers <= v.maxPax) return v.label;
+    if (passengers <= v.maxPax) return v;
   }
-  return "20-Seater Coach";
+  const fallbackMax = FLEET_CAPACITY_CONFIG["tempo-traveller"].maxPassengers;
+  return variants[variants.length - 1] ?? { maxPax: fallbackMax, label: `${fallbackMax}-Seater Coach` };
 }
 
 function buildConvoySuggestion(passengers: number, luggageUnits: number): string {
@@ -220,6 +222,7 @@ function evaluateVehicle(
     return {
       vehicle: cfg,
       variantLabel: cfg.tagline,
+      variantMaxPassengers: cfg.maxPassengers,
       fits,
       fitStatus: !fits ? "exceeds" : isTight ? "tight" : "ideal",
       requiresRoofCarrier: false,
@@ -270,6 +273,7 @@ function evaluateVehicle(
     return {
       vehicle: cfg,
       variantLabel: cfg.tagline,
+      variantMaxPassengers: cfg.maxPassengers,
       fits,
       fitStatus: !fits ? "exceeds" : isTight ? "tight" : "ideal",
       requiresRoofCarrier,
@@ -280,12 +284,13 @@ function evaluateVehicle(
     };
   }
 
-  // tempo-traveller
-  const paxFits = passengers <= cfg.maxPassengers;
-  const lugFits = luggageUnits <= cfg.maxLuggageUnits;
-  const fits = paxFits && lugFits;
-  const variantLabel = getTempoVariantLabel(passengers);
-  const paxPct = Math.min(100, Math.round((passengers / cfg.maxPassengers) * 100));
+    const paxFits = passengers <= cfg.maxPassengers;
+    const lugFits = luggageUnits <= cfg.maxLuggageUnits;
+    const fits = paxFits && lugFits;
+    const tempoVariant = getTempoVariant(passengers);
+    const variantLabel = tempoVariant.label;
+    const variantMaxPassengers = tempoVariant.maxPax;
+    const paxPct = Math.min(100, Math.round((passengers / variantMaxPassengers) * 100));
   const lugPct = Math.min(100, Math.round((luggageUnits / cfg.maxLuggageUnits) * 100));
   const isTight = fits && (passengers >= 19 || luggageUnits > cfg.comfortLuggageUnits);
 
@@ -306,6 +311,7 @@ function evaluateVehicle(
   return {
     vehicle: cfg,
     variantLabel,
+    variantMaxPassengers,
     fits,
     fitStatus: !fits ? "exceeds" : isTight ? "tight" : "ideal",
     requiresRoofCarrier: false,

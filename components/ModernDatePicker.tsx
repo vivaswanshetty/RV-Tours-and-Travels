@@ -93,19 +93,19 @@ export default function ModernDatePicker({
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
 
-  // Set initial calendar view to match value or minDate
-  useEffect(() => {
-    if (value) {
-      const parsed = parseDateString(value);
-      if (parsed) {
-        setCurrentMonth(parsed.getMonth());
-        setCurrentYear(parsed.getFullYear());
+  // Open calendar synced to selected value or minDate without triggering cascading effect renders
+  const handleToggleOpen = () => {
+    if (!isOpen) {
+      const target =
+        (value ? parseDateString(value) : null) ??
+        (minDate && !isNaN(minDate.getTime()) ? minDate : null);
+      if (target) {
+        setCurrentMonth(target.getMonth());
+        setCurrentYear(target.getFullYear());
       }
-    } else if (minDate && !isNaN(minDate.getTime())) {
-      setCurrentMonth(minDate.getMonth());
-      setCurrentYear(minDate.getFullYear());
     }
-  }, [value, minDate]);
+    setIsOpen((prev) => !prev);
+  };
 
   // Handle outside click and escape
   useEffect(() => {
@@ -200,7 +200,7 @@ export default function ModernDatePicker({
     );
   };
 
-  const clearSelection = (e: React.MouseEvent) => {
+  const clearSelection = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     onChange("");
   };
@@ -210,44 +210,42 @@ export default function ModernDatePicker({
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
-      {/* Trigger Button */}
-      <button
-        type="button"
-        id={id}
-        onClick={() => setIsOpen(!isOpen)}
-        className={`w-full px-3.5 py-2.5 rounded-lg text-sm font-body font-medium flex items-center justify-between cursor-pointer transition-all text-left ${
-          isLight
-            ? "bg-[#F6F3EC] border border-[#DCD4C4] text-[#14120F] hover:border-[#B08D3F] focus:border-[#B08D3F]"
-            : "bg-[#1C1914] border border-[#383229] text-[#F6F3EC] hover:border-[#B08D3F] focus:border-[#B08D3F]"
-        }`}
-        aria-expanded={isOpen}
-        aria-haspopup="dialog"
-        aria-label={`Select ${displayTitle}`}
-      >
-        <span className="flex items-center gap-2.5 truncate">
-          <CalendarIcon className="w-4 h-4 text-[#C9A227] shrink-0" />
-          <span className={value ? (isLight ? "text-[#14120F] font-semibold" : "text-[#F6F3EC] font-semibold") : (isLight ? "text-stone-400" : "text-[#F6F3EC]/50 font-normal")}>
-            {value || placeholder}
+      {/* Trigger Button + Sibling Clear Button (avoids nested interactive elements) */}
+      <div className="relative">
+        <button
+          type="button"
+          id={id}
+          onClick={handleToggleOpen}
+          className={`w-full pl-3.5 pr-10 py-2.5 rounded-lg text-sm font-body font-medium flex items-center justify-between cursor-pointer transition-all text-left ${
+            isLight
+              ? "bg-[#F6F3EC] border border-[#DCD4C4] text-[#14120F] hover:border-[#B08D3F] focus:border-[#B08D3F]"
+              : "bg-[#1C1914] border border-[#383229] text-[#F6F3EC] hover:border-[#B08D3F] focus:border-[#B08D3F]"
+          }`}
+          aria-expanded={isOpen}
+          aria-haspopup="dialog"
+          aria-label={`Select ${displayTitle}`}
+        >
+          <span className="flex items-center gap-2.5 truncate">
+            <CalendarIcon className="w-4 h-4 text-[#C9A227] shrink-0" />
+            <span className={value ? (isLight ? "text-[#14120F] font-semibold" : "text-[#F6F3EC] font-semibold") : (isLight ? "text-stone-400" : "text-[#F6F3EC]/50 font-normal")}>
+              {value || placeholder}
+            </span>
           </span>
-        </span>
+          {!value && <ChevronDown className="w-4 h-4 text-[#B08D3F] shrink-0 absolute right-3" />}
+        </button>
 
-        {value ? (
-          <span
-            role="button"
-            tabIndex={0}
+        {value && (
+          <button
+            type="button"
             onClick={clearSelection}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") clearSelection(e as any);
-            }}
-            className="p-1 text-stone-400 hover:text-[#C9A227] transition-colors cursor-pointer"
+            aria-label={`Clear ${displayTitle}`}
             title="Clear date"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-[#C9A227] transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-          </span>
-        ) : (
-          <ChevronDown className="w-4 h-4 text-[#B08D3F] shrink-0" />
+          </button>
         )}
-      </button>
+      </div>
 
       <input type="hidden" name={id} value={value} />
 
