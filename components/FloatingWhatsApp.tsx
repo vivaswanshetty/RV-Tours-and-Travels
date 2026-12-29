@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { X } from "lucide-react";
 import { BUSINESS_INFO } from "@/lib/constants";
 import WhatsAppIcon from "./WhatsAppIcon";
-import { openTripBookingModal } from "./StickyQuoteTab";
 import LiquidGlass from "./LiquidGlass";
 
 export default function FloatingWhatsApp() {
@@ -59,17 +59,14 @@ export default function FloatingWhatsApp() {
           </p>
 
           <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                openTripBookingModal();
-              }}
+            <Link
+              href="/plan-trip"
+              onClick={() => setIsOpen(false)}
               className="w-full h-11 px-4 bg-[#14120F] hover:bg-[#B08D3F] text-[#E0C068] hover:text-[#14120F] font-body text-xs uppercase tracking-wide rounded-lg font-bold flex items-center justify-center gap-2 transition-colors border border-[#B08D3F] hover:border-[#E0C068] cursor-pointer shadow-md whitespace-nowrap"
             >
               <WhatsAppIcon className="w-4 h-4 shrink-0" withOriginalColor />
-              <span>Fill Form &amp; Send to WhatsApp</span>
-            </button>
+              <span>Plan Custom Trip &amp; Send</span>
+            </Link>
 
             <a
               href={BUSINESS_INFO.whatsappUrl}

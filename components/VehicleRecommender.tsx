@@ -21,16 +21,15 @@ import {
   LUGGAGE_SIZE_SPECS,
   recommendVehicle,
   mapFleetIdToFormSelectValue,
-  mapFleetIdToModalSelectValue,
   mapMembersToFormSelectValue,
   mapMembersToModalSelectValue,
   type FleetVehicleId,
   type LuggageSizeId,
   type VehicleEvaluation,
 } from "@/lib/vehicle-recommender";
+import { BUSINESS_INFO } from "@/lib/constants";
 import { saveTripBookingDraft } from "@/lib/trip-planner";
 import WhatsAppIcon from "./WhatsAppIcon";
-import { openTripBookingModal } from "./StickyQuoteTab";
 
 export interface VehicleRecommenderProps {
   mode?: "standalone" | "embedded";
@@ -149,16 +148,29 @@ export default function VehicleRecommender({
   };
 
   const handleBookModal = () => {
-    const vehicleValue =
+    const vehicleLabel =
       result.isExceptionalCase && result.convoySuggestion
-        ? "Advise based on group size"
-        : mapFleetIdToModalSelectValue(activeEval.vehicle.id);
+        ? result.convoySuggestion
+        : `${activeEval.vehicle.name} (${activeEval.variantLabel})`;
+    const bagText =
+      luggageCount === 0 ? "Handbags only" : `${luggageCount} x ${luggageSize} bags`;
 
-    openTripBookingModal({
-      vehicle: vehicleValue,
-      members: mapMembersToModalSelectValue(passengers),
-      notes: buildRideNotes(),
-    });
+    const lines = [
+      "Hello Ramesh, I used Find Your Perfect Ride on RV Tours & Travels and would like to book:",
+      "",
+      `• *Recommended Vehicle:* ${vehicleLabel}`,
+      `• *Passengers:* ${passengers} ${passengers === 1 ? "Member" : "Members"}`,
+      `• *Luggage:* ${bagText} (${result.luggageSummaryLabel})`,
+      `• *Summary:* ${activeEval.reason}`,
+      "",
+      "Please share availability and pricing estimate for my dates.",
+    ];
+
+    const url = `https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=${encodeURIComponent(
+      lines.join("\n")
+    )}`;
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+    if (!win) window.location.href = url;
   };
 
   const handlePrefillContact = () => {
